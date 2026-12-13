@@ -9,4 +9,5 @@ Run on the GPU server: `tools/remote.sh run uv run pytest -q`.
 | `test_raw.py` | `load_labels` accepts the fixture and refuses duplicate names, missing benign_malignant and inconsistent targets |
 | `test_units.py` | exact-duplicate removal, pHash/NCC candidate pairs and placement-unit gluing on synthetic images |
 | `test_partition.py` | whole-unit placement, split fractions and malignant rate, hospital IID/non-IID, shard cap, slices, seeds, manifest hash |
+| `test_cache.py` | cache shape/dtype/index order, rows equal a fresh M1.4 decode, interrupted build resumes to identical bytes, incomplete cache refused, dedup selection |
 | `fixtures/` | small hand-made inputs |
