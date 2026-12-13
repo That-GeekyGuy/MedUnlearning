@@ -12,5 +12,6 @@ Run on the GPU server: `tools/remote.sh run uv run pytest -q`.
 | `test_cache.py` | cache shape/dtype/index order, rows equal a fresh M1.4 decode, interrupted build resumes to identical bytes, incomplete cache refused, dedup selection |
 | `test_model.py` | trainable count 1,130,673 and order, seeded one-logit head, theta0 save/load hash check, BatchNorm frozen in training mode, M4.5 augmentation draw, M1.1 tensor hash |
 | `test_train.py` | tiny synthetic shard: only trainable parameters move, BN statistics unchanged, two runs bit-identical, resume equals full run, emptied slice still checkpointed and equals training without (Focus 3), cheap path equals gold, GPU determinism |
-| `test_merge.py` | synthetic ingredients: add/remove exact, merge of identical ingredients, TIES worked example, remove+add equals from-scratch, two-level equals flat, uniform CPU equals GPU bit for bit |
+| `test_merge.py` | synthetic ingredients: add/remove exact, merge of identical ingredients, TIES worked example, remove+add equals from-scratch, two-level equals flat, uniform CPU equals GPU bit for bit, duplicate-key and empty-sum refusals, full_state composition |
+| `test_revoke.py` | tiny two-shard manifest: revoke equals gold bit for bit (shard artifact, all four merges; closed-form re-merge within round-off), sequential revocations (earlier slice, same slice) equal gold under the union exclude, glued partner retrains the unit's shard (Focus 4), val/test/unknown raise NotInTrainPool and change nothing (Focus 2) |
 | `fixtures/` | small hand-made inputs |
