@@ -12,7 +12,7 @@ import pytest
 from PIL import Image
 
 from mu.data.fingerprint import fingerprint, ncc, pixels64
-from mu.data.units import candidate_pairs, drop_exact_duplicates, exact_duplicate_glue, placement_units
+from mu.data.units import build_units, candidate_pairs, drop_exact_duplicates, exact_duplicate_glue, placement_units
 
 
 def _img(seed, size=(120, 90)):
@@ -113,3 +113,61 @@ def test_pixels64_shape(tmp_path):
     _img(3, (200, 100)).save(tmp_path / "x.jpg")
     p = pixels64(tmp_path / "x.jpg")
     assert p.shape == (64, 64) and p.dtype == np.float64
+
+
+def _noisy(base, ncc_target, seed):
+    k = np.sqrt(1 / ncc_target**2 - 1)
+    return base + k * np.random.default_rng(seed).normal(size=base.shape)
+
+
+def test_chain_across_three_patients_shuffled_is_one_unit():
+    base = np.random.default_rng(0).normal(size=(64, 64))
+    # A~B and B~C near-copies, A vs C below threshold
+    a = base
+    b = _noisy(base, 0.985, 11)
+    c = _noisy(b, 0.985, 12)
+    assert ncc(a, b) >= 0.98 and ncc(b, c) >= 0.98 and ncc(a, c) < 0.98
+    pix = {"i1": a, "i2": b, "i3": c}
+    rows = [("i1", "P3", "0" * 16), ("i2", "P1", "0" * 16), ("i3", "P2", "0" * 16)]
+    for order in (rows, rows[::-1], [rows[1], rows[2], rows[0]]):
+        u = placement_units(_frame(order), pix.__getitem__)
+        assert set(u) == {"P1"} and len(u) == 3
+
+
+def test_build_units_exact_glue_chained_with_ncc_link():
+    base = np.random.default_rng(0).normal(size=(64, 64))
+    near = _noisy(base, 0.99, 3)
+    rnd = lambda s: np.random.default_rng(s).normal(size=(64, 64))
+    px = {"a": base, "b": base, "c": near, "d": rnd(9), "e": rnd(10)}
+    # a (P3) and b (P2) are byte-identical, a is kept and b dropped; c (P1) is a near-duplicate of a.
+    # e is P2's only remaining image: it joins the unit only through the exact-duplicate glue.
+    raw = pd.DataFrame({"image_name": ["a", "b", "c", "d", "e"], "patient_id": ["P3", "P2", "P1", "P4", "P2"],
+                        "sha256": ["x", "x", "y", "z", "w"], "target": [0] * 5,
+                        "phash": ["0" * 16, "0" * 16, "0" * 16, "f" * 16, "0f0f" + "0" * 12]})
+    kept, units, pairs = build_units(raw, px.__getitem__)
+    assert list(kept["image_name"]) == ["a", "c", "d", "e"]
+    assert units["a"] == units["c"] == units["e"] == "P1" and units["d"] == "P4"
+    assert len(pairs) == 1 and bool(pairs["linked"].iloc[0])
+
+
+def test_ncc_threshold_inclusive_and_zero_variance():
+    a, b = _px(0.99)
+    n = ncc(a, b)
+    df = _frame([("i1", "PA", "0" * 16), ("i2", "PB", "0" * 16)])
+    assert placement_units(df, {"i1": a, "i2": b}.__getitem__, ncc_threshold=n).nunique() == 1
+    assert placement_units(df, {"i1": a, "i2": b}.__getitem__, ncc_threshold=np.nextafter(n, 2)).nunique() == 2
+    z = np.full((64, 64), 7.0)
+    assert ncc(z, z.copy()) == 1.0
+    assert ncc(z, np.full((64, 64), 8.0)) == 0.0
+
+
+def test_pixels64_uses_centre_square_only(tmp_path):
+    rng = np.random.default_rng(4)
+    arr = rng.integers(0, 256, (100, 200, 3), dtype=np.uint8)  # H=100, W=200 -> centre square x in [50,150)
+    outside = arr.copy(); outside[:, :40] = 0; outside[:, 160:] = 255
+    inside = arr.copy(); inside[40:60, 90:110] = 0
+    for n, x in [("arr", arr), ("out", outside), ("in", inside)]:
+        Image.fromarray(x).save(tmp_path / f"{n}.png")
+    p0 = pixels64(tmp_path / "arr.png")
+    assert np.array_equal(p0, pixels64(tmp_path / "out.png"))
+    assert not np.array_equal(p0, pixels64(tmp_path / "in.png"))
