@@ -17,12 +17,20 @@ If the config sets `subsample: n` (an integer): take the seeded permutation of a
 `derive_seed(seed, "subsample")` and keep units in that order until the kept image count first reaches `n`. Whole
 units only, so no patient is split. `subsample: null` keeps everything (all headline runs).
 
-## M2.3 Split: train_pool / val / test = 0.7 / 0.1 / 0.2
+## M2.3 Split: train_pool / val / test = 0.7 / 0.1 / 0.2 (amended by controller Ruling 9)
 
-- Over placement units, stratified on `has_malignant`, never splitting a unit (so never a patient).
-- Strata in the order `False`, `True`. One generator `rng = default_rng(derive_seed(seed, "split"))`; for each
-  stratum, order its units by the seeded permutation from `rng`, then apply the deficit rule (M2.1) with bins
-  `(train_pool, val, test)` and `p = (0.7, 0.1, 0.2)`, with a fresh deficit state per stratum.
+Balances, per split, both the image count and the malignant-image count, never splitting a unit (so never a patient).
+`rng = default_rng(derive_seed(seed, "split"))`; `p = (0.7, 0.1, 0.2)`; one state for the whole procedure:
+`a_b` images and `pos_b` malignant images in split `b`, `A` and `P` their totals.
+
+1. Malignant units (`n_pos > 0`): seeded permutation from `rng`, then stable sort by `-n_pos` (ties keep permutation
+   order). Each unit goes to the split with the largest `p_b * (P + n_pos(u)) - pos_b` (ties: lowest index).
+2. Other units: seeded permutation from the same `rng` (drawn after step 1). Each unit goes to the split with the
+   largest `p_b * (A + n_images(u)) - a_b` (ties: lowest index). `a_b`/`A` already include the images of the malignant units.
+3. Update `a_b, A, pos_b, P` after every unit.
+
+Builder's choice (Ruling 9): malignant-heaviest units first on a malignant-image deficit, benign units then fix the image
+counts. Reason: stratifying by has-malignant left the malignant-image share uneven (train 1.4% vs val 2.8% on real labels).
 - Each seed therefore draws its own split.
 - `val` and `test` images are never sharded; `val` is used only for selection (M8.5), `test` only for reporting (M7).
 

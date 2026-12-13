@@ -83,13 +83,30 @@ def subsample_units(units: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
 
 
 def split_units(units: pd.DataFrame, seed: int, fractions=SPLIT) -> dict[str, list[str]]:
-    """M2.3: train_pool/val/test, stratified on has_malignant, balancing images."""
+    """M2.3 (amended by controller Ruling 9): balance images AND malignant images per split, whole units.
+    Malignant-containing units first, ordered by (-n_pos, seeded rank), each to the split with the largest malignant-image
+    deficit; then the other units in seeded order, each to the split with the largest image deficit. The image
+    counts of the malignant units already count toward the image state. Ties: lowest index."""
     rng = np.random.default_rng(derive_seed(seed, "split"))
+    p = list(fractions)
     out = {k: [] for k in SPLIT_NAMES}
-    for flag in (False, True):
-        ids = units.index[units["has_malignant"] == flag]
-        order = _perm(ids, rng)
-        for u, b in zip(order, _deficit(order, units["n_images"], fractions)):
+    a, tot, pos, tot_pos = [0] * len(p), 0, [0] * len(p), 0
+    for flag in (True, False):
+        ids = _perm(units.index[units["has_malignant"] == flag], rng)
+        if flag:
+            rank = {u: i for i, u in enumerate(ids)}
+            ids = sorted(ids, key=lambda u: (-int(units.at[u, "n_pos"]), rank[u]))
+        for u in ids:
+            n, k = int(units.at[u, "n_images"]), int(units.at[u, "n_pos"])
+            if flag:
+                d = [p[b] * (tot_pos + k) - pos[b] for b in range(len(p))]
+            else:
+                d = [p[b] * (tot + n) - a[b] for b in range(len(p))]
+            b = int(np.argmax(d))
+            a[b] += n
+            tot += n
+            pos[b] += k
+            tot_pos += k
             out[SPLIT_NAMES[b]].append(u)
     return {k: sorted(v) for k, v in out.items()}
 

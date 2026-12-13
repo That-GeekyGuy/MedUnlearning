@@ -69,16 +69,15 @@ def test_unit_table(world):
     assert any(len(p) > 1 for p in units["patients"])
 
 
-def test_split_partitions_units_with_image_fractions_and_malignant_rate(world):
+def test_split_partitions_units_with_image_and_malignant_image_balance(world):
     _, _, units = world
     s = split_units(units, seed=0)
     assert sorted(_flat(s)) == sorted(units.index)  # every unit in exactly one split
     total = units["n_images"].sum()
     for name, frac in zip(["train_pool", "val", "test"], (0.7, 0.1, 0.2)):
         assert abs(units.loc[s[name], "n_images"].sum() / total - frac) < 0.01
-    overall = units["has_malignant"].mean()
-    for v in s.values():
-        assert abs(units.loc[v, "has_malignant"].mean() - overall) < 0.01
+    for name, frac in zip(["train_pool", "val", "test"], (0.7, 0.1, 0.2)):  # Ruling 9
+        assert abs(units.loc[s[name], "n_pos"].sum() / units["n_pos"].sum() - frac) < 0.01
     assert split_units(units, seed=0) == s
     assert split_units(units, seed=1) != s
 
@@ -195,3 +194,16 @@ def test_write_manifest_goes_through_write_result(world, tmp_path):
     with pytest.raises(ValueError):
         write_manifest(tmp_path / "bad.json", provenance={"commit": "x"}, **p)
     assert not (tmp_path / "bad.json").exists()
+
+
+def test_split_balances_malignant_images_with_heavy_units():
+    """Few units, some with many positive images: share of malignant images still near target."""
+    rng = np.random.default_rng(3)
+    n_pos = [int(x) for x in rng.integers(1, 12, 150)] + [0] * 1500
+    n_img = [k + int(rng.integers(1, 8)) for k in n_pos[:150]] + [int(x) for x in rng.integers(1, 8, 1500)]
+    units = pd.DataFrame({"n_images": n_img, "n_pos": n_pos, "has_malignant": [k > 0 for k in n_pos]},
+                         index=[f"U{i:04d}" for i in range(1650)])
+    s = split_units(units, seed=0)
+    for name, frac in zip(["train_pool", "val", "test"], (0.7, 0.1, 0.2)):
+        assert abs(units.loc[s[name], "n_pos"].sum() / units["n_pos"].sum() - frac) < 0.01
+        assert abs(units.loc[s[name], "n_images"].sum() / units["n_images"].sum() - frac) < 0.01
