@@ -9,7 +9,7 @@ Spec: M5.2, M5.3, M5.4, M6.3
 import pytest
 import torch
 
-from mu.merge import RunningSum, merge, task_vector, ties_delta
+from mu.merge import RunningSum, merge, running_sum, task_vector, ties_delta
 
 METHODS = ["uniform", "weighted", "fisher", "ties"]
 
@@ -83,7 +83,7 @@ def test_two_level_merge_equals_flat(method):
     t0 = _theta0()
     ings = [_ing(t0, f"s{i}", i, n=5 + i) for i in range(4)]
     flat = merge(ings, t0, method)
-    h1, h2 = merge(ings[:2], t0, method, _sums=True), merge(ings[2:], t0, method, _sums=True)
+    h1, h2 = running_sum(ings[:2], method), running_sum(ings[2:], method)
     delta = (h1.N + h2.N) / (h1.D + h2.D)
     base = torch.cat([t0["a"].double().flatten(), t0["b"].double().flatten()])
     two = (base + delta)

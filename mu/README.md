@@ -12,4 +12,5 @@ The Python library of MedUnlearning v2, written clean-room. One small module per
 | `model.py` | recipe A model (M3): `build_model(seed)` (theta0: ImageNet EfficientNet-B0 + seeded one-logit head), `from_state(theta0)`, `trainable_names`, `freeze`, `set_train_mode` (BatchNorm frozen), `save_theta0` / `load_theta0` (hash-checked); ImageNet weights cached in `data/torch`, sha256 checked |
 | `augment.py` | `augment(x, image_name, seed, epoch)`: one of the 8 flips-and-90-degree-rotations keyed by name and epoch (M4.5) |
 | `train.py` | `train_shard(shard, cache, labels, seed, device, *, theta0, start_slice, previous, exclude, on_checkpoint)`: slice-by-slice training with checkpoints, Fisher diagonal, ingredient (M4, resume for M6.2) |
+| `merge.py` | `task_vector`, `RunningSum` (add/remove/delta, float64, tensor division), `merge(ingredients, theta0, method)` for uniform, weighted, Fisher and TIES density 0.2 (M5, M6.3) |
 | `data/` | raw-file loading and (later) fingerprints, splits and the image cache |
