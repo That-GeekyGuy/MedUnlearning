@@ -63,7 +63,7 @@ def _units(df: pd.DataFrame, pairs: pd.DataFrame, glue: Iterable[tuple[str, str]
             x = parent[x]
         return x
 
-    ok = pairs[pairs["confirmed"]]
+    ok = pairs.loc[pairs["confirmed"].astype(bool)]
     links = [(patient_of[a], patient_of[b]) for a, b in zip(ok["image_a"], ok["image_b"])]
     for p, q in list(links) + list(glue):
         parent.setdefault(p, p)  # a glued patient may have lost all its images to dedup
