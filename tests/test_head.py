@@ -148,6 +148,23 @@ def test_revoke_head_refuses_outside_train_pool(base, feats, pid):
     assert all(torch.equal(base[k]["tau"], t) and base[k].get("version", 0) == v for k, (t, v) in snapshot.items())
 
 
+def test_revoke_head_empties_shard(base, feats):
+    r = _rev(list("ABCDE"), base, feats)
+    new = r["new_ingredients"]["H0_S0"]
+    assert new["n"] == 0 and torch.equal(new["tau"], torch.zeros(1281, dtype=torch.float64))
+    assert torch.equal(new["fisher"], torch.zeros(1281, dtype=torch.float64))
+    assert r["certificates"]["H0_S0"]["new"] == {"grad_norm": 0.0, "bound": 0.0}
+    prev = r["certificates"]["H0_S0"]["previous"]["bound"]
+    assert np.isclose(prev, float(torch.linalg.vector_norm(base["H0_S0"]["tau"])), rtol=1e-12)
+    after = [new, base["H1_S0"]]
+    for method in ["uniform", "weighted", "fisher"]:
+        rs = remerge(running_sum([base["H0_S0"], base["H1_S0"]], method), base, r["new_ingredients"], method)
+        scratch = merge_heads(after, method)
+        assert torch.isfinite(scratch).all() and torch.allclose(rs.delta(), scratch, rtol=0, atol=1e-12)
+    assert torch.allclose(merge_heads(after, "weighted"), base["H1_S0"]["tau"], rtol=0, atol=1e-12)
+    assert torch.isfinite(merge_heads(after, "ties")).all()
+
+
 def test_remerge_closed_form_matches_scratch(base, feats):
     r = _rev("C", base, feats)
     after = {**base, **r["new_ingredients"]}

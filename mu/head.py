@@ -87,7 +87,11 @@ def train_head(F: np.ndarray, y: np.ndarray, lam: float, class_weighted: bool = 
 
 
 def certificate(theta, F: np.ndarray, y: np.ndarray, lam: float, class_weighted: bool = True) -> dict:
-    """M8.4: grad_norm = ||g(theta)|| on (F, y); bound = grad_norm / lambda >= ||theta - theta*|| (M8's certificate)."""
+    """M8.4: grad_norm = ||g(theta)|| on (F, y); bound = grad_norm / lambda >= ||theta - theta*|| (M8's certificate).
+    On an empty retained set only the regulariser remains: g = lambda * theta, theta* = 0 (M8.7, Ruling 14)."""
+    if len(F) == 0:
+        gn = float(torch.linalg.vector_norm(lam * torch.as_tensor(np.asarray(theta), dtype=F64)))
+        return {"grad_norm": gn, "bound": gn / lam}
     with _one_thread():
         X, yt, c, n = _problem(F, y, class_weighted)
         g = _g(torch.as_tensor(np.asarray(theta), dtype=F64), X, yt, c, n, lam)
@@ -106,16 +110,19 @@ def fisher(theta, F: np.ndarray) -> torch.Tensor:
 def _retained(shard, features, labels, exclude):
     arr, idx = features
     names = sorted({n for s in shard["slices"] for n in s} - set(exclude))
-    if not names:
-        raise ValueError(f"shard {shard['id']} has no retained image")
-    return names, arr[np.array([idx[n] for n in names])], np.array([labels[n] for n in names])
+    return names, arr[np.array([idx[n] for n in names], dtype=np.int64)], np.array([labels[n] for n in names])
 
 
 def fit_shard(shard: dict, features, labels: dict, lam: float, exclude=frozenset(), class_weighted: bool = True) -> dict:
-    """The shard's head on its retained images (sorted by name) and its ingredient (M8.3, M8.6)."""
+    """The shard's head on its retained images (sorted by name) and its ingredient (M8.3, M8.6). An emptied shard's
+    exact minimiser is theta = 0 with n = 0 and a zero Fisher (the M5 floor applies at merge) (M8.7, Ruling 14)."""
     names, F, y = _retained(shard, features, labels, exclude)
-    theta = train_head(F, y, lam, class_weighted)
-    tau, fis = torch.from_numpy(theta), fisher(theta, F)
+    if names:
+        theta = train_head(F, y, lam, class_weighted)
+        tau, fis = torch.from_numpy(theta), fisher(theta, F)
+    else:
+        theta = np.zeros(F.shape[1] + 1)
+        tau, fis = torch.from_numpy(theta), torch.zeros(F.shape[1] + 1, dtype=F64)
     return {"shard": shard["id"], "tau": tau, "fisher": fis, "n": len(names), "lam": lam,
             "certificate": certificate(theta, F, y, lam, class_weighted), "exclude": frozenset(exclude),
             "sha256": tensor_sha256({"tau": tau, "fisher": fis})}

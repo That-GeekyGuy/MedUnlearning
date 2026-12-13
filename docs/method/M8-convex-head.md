@@ -79,3 +79,4 @@ its `n` and Fisher, record its certificate on that retained set, and re-merge ex
 linear merges against the shard's current ingredient version, recomputation for TIES). For comparison, also record
 the certificate of the previous head version (not unlearned) on the same retained set. `NotInTrainPool` rules are
 those of M6.1.
+A shard emptied by withdrawals has, as its exact minimiser, `theta = 0` (only the regulariser remains, gradient exactly 0): its ingredient is `tau = 0`, `n = 0`, Fisher 0 (the M5 floor applies at merge), certificate 0, and the previous version's certificate on the empty set is `||lambda * theta_prev|| / lambda = ||theta_prev||` (amended by controller Ruling 14).
