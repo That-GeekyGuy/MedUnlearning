@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-from mu.data.cache import build_cache, cache_sha256, decode_square, kept_paths, open_cache
+from mu.data.cache import build_cache, cache_sha256, decode_square, kept_paths, open_cache, verify_cache
 
 
 def _make(tmp_path, n=10, size=64):
@@ -27,7 +27,7 @@ def _make(tmp_path, n=10, size=64):
 def test_shape_dtype_index_sorted(tmp_path):
     paths = _make(tmp_path)
     build_cache(paths, tmp_path / "c", size=32, workers=2, chunk=3)
-    arr, idx = open_cache(tmp_path / "c")
+    arr, idx = open_cache(tmp_path / "c", size=32, verify=False)
     assert arr.shape == (10, 32, 32, 3) and arr.dtype == np.uint8
     assert list(idx) == sorted(p.stem for p in paths) and list(idx.values()) == list(range(10))
 
@@ -35,7 +35,7 @@ def test_shape_dtype_index_sorted(tmp_path):
 def test_row_equals_fresh_decode(tmp_path):
     paths = _make(tmp_path)
     build_cache(paths, tmp_path / "c", size=32, workers=2, chunk=4)
-    arr, idx = open_cache(tmp_path / "c")
+    arr, idx = open_cache(tmp_path / "c", size=32, verify=False)
     for p in paths:
         im = Image.open(p).convert("RGB")
         w, h = im.size
@@ -50,19 +50,19 @@ def test_interrupted_build_resumes_to_same_bytes(tmp_path):
     paths = _make(tmp_path)
     build_cache(paths, tmp_path / "full", size=32, workers=2, chunk=2)
     build_cache(paths, tmp_path / "half", size=32, workers=2, chunk=2, stop_after_chunks=2)
-    assert not (tmp_path / "half" / "COMPLETE").exists()
+    assert not (tmp_path / "half" / "COMPLETE_32").exists()
     build_cache(paths, tmp_path / "half", size=32, workers=2, chunk=2)
-    assert (tmp_path / "half" / "COMPLETE").exists()
-    assert cache_sha256(tmp_path / "half") == cache_sha256(tmp_path / "full")
-    a, _ = open_cache(tmp_path / "half")
-    b, _ = open_cache(tmp_path / "full")
+    assert (tmp_path / "half" / "COMPLETE_32").exists()
+    assert cache_sha256(tmp_path / "half", 32) == cache_sha256(tmp_path / "full", 32)
+    a, _ = open_cache(tmp_path / "half", size=32, verify=False)
+    b, _ = open_cache(tmp_path / "full", size=32, verify=False)
     assert np.array_equal(a, b)
 
 
 def test_open_incomplete_cache_refused(tmp_path):
     build_cache(_make(tmp_path), tmp_path / "c", size=32, workers=1, chunk=2, stop_after_chunks=1)
     with pytest.raises(ValueError):
-        open_cache(tmp_path / "c")
+        open_cache(tmp_path / "c", size=32, verify=False)
 
 
 def test_kept_paths_drops_exact_duplicates_first_name_wins(tmp_path):
@@ -73,3 +73,36 @@ def test_kept_paths_drops_exact_duplicates_first_name_wins(tmp_path):
     names = pd.DataFrame({"image_name": ["ISIC_c", "ISIC_b", "ISIC_a"]})
     kept = kept_paths(names, tmp_path, workers=2)
     assert [p.stem for p in kept] == ["ISIC_a", "ISIC_c"]
+
+
+def test_other_size_does_not_reuse_markers(tmp_path):
+    paths = _make(tmp_path)
+    build_cache(paths, tmp_path / "c", size=32, workers=1, chunk=4)
+    build_cache(paths, tmp_path / "c", size=16, workers=1, chunk=4)
+    a, _ = open_cache(tmp_path / "c", size=16, verify=False)
+    assert a.shape == (10, 16, 16, 3) and a.any()
+
+
+def test_truncated_or_empty_array_is_recreated(tmp_path):
+    paths = _make(tmp_path)
+    build_cache(paths, tmp_path / "c", size=32, workers=1, chunk=4, stop_after_chunks=1)
+    (tmp_path / "c" / "images_32.u8").write_bytes(b"")
+    build_cache(paths, tmp_path / "c", size=32, workers=1, chunk=4)
+    ref = build_cache(paths, tmp_path / "ref", size=32, workers=1, chunk=4)
+    assert cache_sha256(tmp_path / "c", 32) == cache_sha256(tmp_path / "ref", 32)
+
+
+def test_verify_cache_detects_corruption(tmp_path):
+    build_cache(_make(tmp_path), tmp_path / "c", size=32, workers=1, chunk=4)
+    man = tmp_path / "MANIFEST.sha256"
+    man.write_text(f"{cache_sha256(tmp_path / 'c', 32)}  images_32.u8\n")
+    verify_cache(tmp_path / "c", man, 32)
+    open_cache(tmp_path / "c", size=32, manifest=man)
+    f = tmp_path / "c" / "images_32.u8"
+    b = bytearray(f.read_bytes())
+    b[100] ^= 1
+    f.write_bytes(bytes(b))
+    with pytest.raises(ValueError):
+        verify_cache(tmp_path / "c", man, 32)
+    with pytest.raises(ValueError):
+        open_cache(tmp_path / "c", size=32, manifest=man)
