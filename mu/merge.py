@@ -2,7 +2,7 @@
 
 Purpose: combine shard ingredients into one model, and update a linear merge in closed form when one ingredient changes.
 Inputs: ingredients {"shard", "weights", "tau", "fisher", "n"} (mu.train), theta0 state dict, method name.
-Outputs: dict name -> float32 tensor of the merged trainable parameters (theta0 trainable + Delta, computed in float64).
+Outputs: dict name -> float32 tensor of the merged trainable parameters (theta0 trainable + Delta, computed in float64); full_state composes a loadable state dict with theta0's frozen parameters and buffers.
 Claims: all (every reported model is a merge).
 Spec: M5.1, M5.2, M5.3, M5.4, M6.3
 """
@@ -26,6 +26,8 @@ class RunningSum:
         self.N, self.D, self.keys = 0.0, 0.0, set()
 
     def add(self, key, tau: torch.Tensor, w: torch.Tensor):
+        if key in self.keys:
+            raise ValueError(f"{key!r} is already in the sum; remove its stored version first (M6.3)")
         self.N, self.D = self.N + w * tau, self.D + w
         self.keys.add(key)
 
@@ -35,6 +37,8 @@ class RunningSum:
         self.N, self.D = self.N - w * tau, self.D - w
 
     def delta(self) -> torch.Tensor:
+        if not self.keys:
+            raise ValueError("empty merge: every shard has been removed")
         return self.N / self.D  # both tensors: no Python-scalar division
 
 
@@ -74,12 +78,25 @@ def ties_delta(taus: list[torch.Tensor], density: float = DENSITY) -> torch.Tens
 
 def merge(ingredients: list[dict], theta0: dict, method: str, **kw) -> dict[str, torch.Tensor]:
     """Merged trainable parameters; ingredients in shard order. kw: density (ties)."""
+    if not ingredients:
+        raise ValueError("empty merge: no ingredients")
     if method == "ties":
         delta = ties_delta([i["tau"] for i in ingredients], kw.get("density", DENSITY))
     else:
         delta = running_sum(ingredients, method).delta()
+    return apply_delta(delta, theta0, list(ingredients[0]["weights"]))
+
+
+def apply_delta(delta: torch.Tensor, theta0: dict, names: list[str]) -> dict[str, torch.Tensor]:
+    """theta0 trainable + Delta (flat, M3.3 order) in float64, cast to float32."""
     out, o = {}, 0
-    for n, w in ingredients[0]["weights"].items():
-        out[n] = (theta0[n].double() + delta[o:o + w.numel()].reshape(w.shape)).float()
-        o += w.numel()
+    for n in names:
+        m = theta0[n].numel()
+        out[n] = (theta0[n].double() + delta[o:o + m].reshape(theta0[n].shape)).float()
+        o += m
     return out
+
+
+def full_state(theta0: dict, trainable: dict) -> dict:
+    """A loadable state dict: theta0's frozen parameters and BatchNorm buffers, the merged trainable parameters."""
+    return {k: trainable.get(k, v) for k, v in theta0.items()}
