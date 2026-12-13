@@ -69,6 +69,8 @@ def placement_units(df: pd.DataFrame, pixels: Callable[[str], np.ndarray], max_h
     links = [(patient_of[a], patient_of[b]) for a, b in
              zip(pairs.loc[pairs["confirmed"], "image_a"], pairs.loc[pairs["confirmed"], "image_b"])]
     for p, q in list(links) + list(glue):
+        parent.setdefault(p, p)  # a glued patient may have lost all its images to dedup
+        parent.setdefault(q, q)
         rp, rq = find(p), find(q)
         if rp != rq:
             parent[max(rp, rq)] = min(rp, rq)  # root is always the smallest patient_id

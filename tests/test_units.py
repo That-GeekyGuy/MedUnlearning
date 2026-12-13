@@ -93,7 +93,7 @@ def test_same_patient_pairs_make_no_links_and_no_ncc_calls():
 
 def test_hamming_boundary():
     a, _ = _px(0.99)
-    df = _frame([("i1", "PA", "0" * 16), ("i2", "PB", "1f" + "0" * 14), ("i3", "PC", "3f" + "0" * 14)])  # d=5, d=6
+    df = _frame([("i1", "PA", "0" * 16), ("i2", "PB", "1f" + "0" * 14), ("i3", "PC", "f" * 16)])  # d=5, far
     pairs = candidate_pairs(df, lambda n: a)
     assert len(pairs) == 0
     df = _frame([("i1", "PA", "0" * 16), ("i2", "PB", "0f" + "0" * 14)])  # d=4
