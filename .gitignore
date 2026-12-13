@@ -10,3 +10,4 @@ data/torch/
 
 # raw label copy and derived data (server only)
 data/gt_v2.csv
+data/runs/
