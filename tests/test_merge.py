@@ -48,7 +48,8 @@ def test_add_then_remove_restores_sum_exactly():
 def test_merge_of_identical_ingredients_is_that_ingredient(method):
     t0 = _theta0()
     one = _ing(t0, "s0", 1)
-    out = merge([dict(one, shard=f"s{i}") for i in range(4)], t0, method)
+    # TIES at density 0.2 trims by design, so identity holds there only at density 1.0 (M5.4 vs M5.3)
+    out = merge([dict(one, shard=f"s{i}") for i in range(4)], t0, method, **({"density": 1.0} if method == "ties" else {}))
     assert list(out) == ["a", "b"]
     for k in out:
         assert out[k].dtype == torch.float32 and torch.equal(out[k], one["weights"][k])
