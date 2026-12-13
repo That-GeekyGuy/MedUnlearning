@@ -10,4 +10,6 @@ Run on the GPU server: `tools/remote.sh run uv run pytest -q`.
 | `test_units.py` | exact-duplicate removal, pHash/NCC candidate pairs and placement-unit gluing on synthetic images |
 | `test_partition.py` | whole-unit placement, split fractions and malignant rate, hospital IID/non-IID, shard cap, slices, seeds, manifest hash |
 | `test_cache.py` | cache shape/dtype/index order, rows equal a fresh M1.4 decode, interrupted build resumes to identical bytes, incomplete cache refused, dedup selection |
+| `test_model.py` | trainable count 1,130,673 and order, seeded one-logit head, theta0 save/load hash check, BatchNorm frozen in training mode, M4.5 augmentation draw, M1.1 tensor hash |
+| `test_train.py` | tiny synthetic shard: only trainable parameters move, BN statistics unchanged, two runs bit-identical, resume equals full run, emptied slice still checkpointed and equals training without (Focus 3), cheap path equals gold, GPU determinism |
 | `fixtures/` | small hand-made inputs |

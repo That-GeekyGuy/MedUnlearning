@@ -8,4 +8,8 @@ The Python library of MedUnlearning v2, written clean-room. One small module per
 | `provenance.py` | `collect(...)` gathers the provenance block (commit, config hash, data hash, command, hardware incl. MIG profile, library versions, threads, seeds, UTC times, claim ids) |
 | `results.py` | `write_result(path, payload, provenance)` writes a result JSON atomically and refuses incomplete provenance |
 | `seeding.py` | `derive_seed(seed, *labels)`, the single source of every random stream (M1.1) |
+| `hashing.py` | `tensor_sha256(d)`, the SHA-256 of a dict of named tensors used for theta0, ingredients and merged models (M1.1) |
+| `model.py` | recipe A model (M3): `build_model(seed)` (theta0: ImageNet EfficientNet-B0 + seeded one-logit head), `from_state(theta0)`, `trainable_names`, `freeze`, `set_train_mode` (BatchNorm frozen), `save_theta0` / `load_theta0` (hash-checked); ImageNet weights cached in `data/torch`, sha256 checked |
+| `augment.py` | `augment(x, image_name, seed, epoch)`: one of the 8 flips-and-90-degree-rotations keyed by name and epoch (M4.5) |
+| `train.py` | `train_shard(shard, cache, labels, seed, device, *, theta0, start_slice, previous, exclude, on_checkpoint)`: slice-by-slice training with checkpoints, Fisher diagonal, ingredient (M4, resume for M6.2) |
 | `data/` | raw-file loading and (later) fingerprints, splits and the image cache |
