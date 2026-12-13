@@ -1,6 +1,6 @@
 """Tests for mu.merge on small synthetic ingredients (no training).
 
-Purpose: check the RunningSum algebra, merge-of-identical, the TIES worked example, two-level merging and CPU/GPU bit identity.
+Purpose: check the RunningSum algebra (and its duplicate-key and empty-sum guards), full_state composition, merge-of-identical, the TIES worked example, two-level merging and CPU/GPU bit identity.
 Inputs: hand-made tau/fisher vectors and tiny theta0 dicts.
 Outputs: pass/fail.
 Claims: all (merges are the single aggregation step of every result).
@@ -9,7 +9,7 @@ Spec: M5.2, M5.3, M5.4, M6.3
 import pytest
 import torch
 
-from mu.merge import RunningSum, merge, running_sum, task_vector, ties_delta
+from mu.merge import RunningSum, full_state, merge, running_sum, task_vector, ties_delta
 
 METHODS = ["uniform", "weighted", "fisher", "ties"]
 
@@ -77,6 +77,29 @@ def test_remerge_by_remove_add_equals_from_scratch():
     d = rs.delta()
     got = (torch.cat([t0["a"].double().flatten(), t0["b"].double().flatten()]) + d)
     assert torch.allclose(got[:6].float().reshape(2, 3), want["a"], atol=1e-6)
+
+
+def test_running_sum_refuses_duplicate_key_and_empty_delta():
+    """Carried finding (Task 8 review): a re-merge must never double-add, and removing every shard fails clearly."""
+    t, w = torch.tensor([1.0, 2.0], dtype=torch.float64), torch.tensor(1.0, dtype=torch.float64)
+    rs = RunningSum()
+    with pytest.raises(ValueError, match="empty"):
+        rs.delta()
+    rs.add("x", t, w)
+    with pytest.raises(ValueError, match="already"):
+        rs.add("x", t, w)
+    rs.remove("x", t, w)
+    with pytest.raises(ValueError, match="empty"):
+        rs.delta()
+    with pytest.raises(ValueError, match="empty"):
+        merge([], _theta0(), "uniform")
+
+
+def test_full_state_composes_frozen_params_and_buffers():
+    t0 = _theta0()
+    one = _ing(t0, "s0", 1)
+    st = full_state(t0, merge([one], t0, "uniform"))
+    assert list(st) == list(t0) and torch.equal(st["frozen"], t0["frozen"]) and torch.equal(st["a"], one["weights"]["a"])
 
 
 @pytest.mark.parametrize("method", ["uniform", "weighted", "fisher"])
