@@ -116,7 +116,7 @@ def test_predict_module_callable_and_eval_mode():
     m = _Tiny()
     m.train()
     p = predict(m, names, cache, device="cpu", batch=2)
-    assert p.shape == (3,) and p.dtype == np.float64 and m.training is False or True
+    assert p.shape == (3,) and p.dtype == np.float64
     assert not m.bn.training  # predict leaves eval mode
     assert m.bn.num_batches_tracked == 0  # no running-stat updates
     # equals manual normalised forward
