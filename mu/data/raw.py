@@ -22,6 +22,8 @@ def load_labels(csv: Path) -> pd.DataFrame:
         raise ValueError(f"duplicate image_name: {sorted(df.loc[df['image_name'].duplicated(), 'image_name'])[:5]}")
     if not df["target"].isin([0, 1]).all():
         raise ValueError("target must be 0 or 1")
+    if not df["benign_malignant"].isin(["benign", "malignant"]).all():
+        raise ValueError("benign_malignant must be 'benign' or 'malignant' in every row")
     if not ((df["benign_malignant"] == "malignant") == (df["target"] == 1)).all():
         raise ValueError("benign_malignant == 'malignant' must hold exactly when target == 1")
     return df

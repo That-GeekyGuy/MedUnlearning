@@ -32,6 +32,11 @@ def test_target_must_match_benign_malignant(tmp_path):
         load_labels(_edit(tmp_path, "melanoma,malignant,1", "melanoma,malignant,0"))
 
 
+def test_benign_malignant_must_be_present(tmp_path):
+    with pytest.raises(ValueError, match="'benign' or 'malignant'"):
+        load_labels(_edit(tmp_path, "unknown,benign,0", "unknown,,0"))
+
+
 def test_target_must_be_binary(tmp_path):
     with pytest.raises(ValueError, match="0 or 1"):
         load_labels(_edit(tmp_path, "unknown,benign,0", "unknown,benign,2"))
