@@ -68,12 +68,12 @@ def test_deterministic_and_seed_sensitive():
 
 
 def test_resamples_patients_not_images():
-    # one patient with 50 images: patient-level draws give a much wider interval than image-level
+    # 10 patients x 10 images with patient-constant scores: patient-level draws give a wider interval than image-level
     rng = np.random.default_rng(1)
     unit = np.repeat(np.arange(10), 10)
     y = np.repeat(np.array([0, 1] * 5), 10)
-    a = rng.normal(size=100) + y
-    c = rng.normal(size=100) + y
+    a = np.repeat(rng.normal(size=10), 10) + y  # scores constant within a patient
+    c = np.repeat(rng.normal(size=10), 10) + y
     pat = paired_bootstrap(y, a, c, n=300, unit=unit)
     img = paired_bootstrap(y, a, c, n=300, unit=None)
     assert pat["hi"] - pat["lo"] > img["hi"] - img["lo"]
