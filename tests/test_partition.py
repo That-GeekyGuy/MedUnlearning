@@ -21,7 +21,7 @@ from mu.seeding import derive_seed
 SITES = ["torso", "head/neck", "lower extremity", "upper extremity", np.nan]
 
 
-def _frame(n_units=2400, seed=7):
+def _frame(n_units=6000, seed=7):
     """Units of 1-6 images; every 8th unit glues 2-3 patients; ~6% of units hold a malignant image."""
     rng = np.random.default_rng(seed)
     rows, unit_of = [], {}
