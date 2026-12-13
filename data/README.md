@@ -6,7 +6,7 @@ this folder on the server (`/workspace/v2/data`).
 
 | file | what it is |
 |---|---|
-| `MANIFEST.sha256` | sha256 of the ISIC zip and the labels csv, written on the first verified download; later runs verify against it |
+| `MANIFEST.sha256` | sha256 of the ISIC zip and the labels csv (written on the first verified download), the 256 px cache array and the recipe B features file; later runs verify against it |
 | `gt_v2.csv` | server-only copy of the labels csv (git-ignored), the stable path the pipeline reads |
 | `cache/` | server-only, git-ignored: the 256 px cache (M1.7). `images_256.u8` raw uint8 `(N,256,256,3)`, rows in ascending `image_name` order; `index.csv` (`image_name,row`); `kept.json` (the JPEG paths kept after M1.5); `done_256/` chunk markers and `COMPLETE_256` (resume state); `build.log`. Its sha256 is the `images_256.u8` line in `MANIFEST.sha256`. Build: `uv run python -m mu.data.cache --labels data/gt_v2.csv --jpeg /scratch/isic/jpeg --out data/cache` |
 | `features/` | server-only, git-ignored: recipe B features (M8.1). `features_1280.f32` raw float32 little-endian `(N,1280)`, rows in ascending `image_name` order; `index.csv`; `params.json`, `done/` batch markers and `COMPLETE` (resume state); `meta.json` (file and tensor sha256, GPU, seconds of the last run); `extract.log`. Its sha256 is the `features_1280.f32` line in `MANIFEST.sha256`. Build: `uv run python -m mu.features --cache data/cache --out data/features` |
