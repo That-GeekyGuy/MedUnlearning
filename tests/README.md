@@ -7,4 +7,5 @@ Run on the GPU server: `tools/remote.sh run uv run pytest -q`.
 | `test_labels.py` | every folder has a `README.md` and every `.py` file has the five-line header docstring |
 | `test_results.py` | `write_result` refuses incomplete provenance and writes atomically; `collect` fills every key |
 | `test_raw.py` | `load_labels` accepts the fixture and refuses duplicate names, missing benign_malignant and inconsistent targets |
+| `test_units.py` | exact-duplicate removal, pHash/NCC candidate pairs and placement-unit gluing on synthetic images |
 | `fixtures/` | small hand-made inputs |
