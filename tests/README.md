@@ -1,0 +1,8 @@
+# tests
+
+Run on the GPU server: `tools/remote.sh run uv run pytest -q`.
+
+| file | what it tests |
+|---|---|
+| `test_labels.py` | every folder has a `README.md` and every `.py` file has the five-line header docstring |
+| `test_results.py` | `write_result` refuses incomplete provenance and writes atomically; `collect` fills every key |

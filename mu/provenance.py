@@ -1,0 +1,70 @@
+"""Provenance block collection.
+
+Purpose: gather where, when, with what and by which command a result was produced.
+Inputs: claim ids, config dict, data sha256, seeds, command line; the COMMIT file (or git), nvidia-smi, torch.
+Outputs: a dict with the keys in REQUIRED_KEYS, stored under "provenance" in every result JSON.
+Claims: all (every claim's evidence carries this block).
+Spec: none (infrastructure).
+"""
+import hashlib
+import json
+import platform
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+REQUIRED_KEYS = [
+    "commit", "config_sha256", "data_sha256", "command", "hardware", "libraries",
+    "threads", "seeds", "started_utc", "ended_utc", "claims",
+]
+
+
+def _run(*cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=30, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def _commit():
+    shipped = ROOT / "COMMIT"
+    if shipped.is_file():
+        return shipped.read_text().strip()
+    return _run("git", "-C", str(ROOT), "rev-parse", "HEAD")
+
+
+def _hardware():
+    gpus = _run("nvidia-smi", "--query-gpu=name", "--format=csv,noheader")
+    listing = _run("nvidia-smi", "-L")
+    mig = [ln.split("MIG", 1)[1].split()[0] for ln in listing.splitlines() if "MIG" in ln and "Device" in ln]
+    return {
+        "gpu": gpus.splitlines() if gpus != "unknown" else [],
+        "mig_profile": mig[0] if mig else "none",
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "python": platform.python_version(),
+    }
+
+
+def collect(claims, config, data_sha256, seeds, command):
+    """Build the provenance dict; `started_utc` is when collect ran, `ended_utc` is refreshed by write_result."""
+    import torch
+    import torchvision
+
+    now = datetime.now(timezone.utc).isoformat()
+    config_sha = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
+    return {
+        "commit": _commit(),
+        "config_sha256": config_sha,
+        "data_sha256": data_sha256,
+        "command": command,
+        "hardware": _hardware(),
+        "libraries": {"torch": torch.__version__, "torchvision": torchvision.__version__},
+        "threads": torch.get_num_threads(),
+        "seeds": list(seeds),
+        "started_utc": now,
+        "ended_utc": now,
+        "claims": list(claims),
+    }

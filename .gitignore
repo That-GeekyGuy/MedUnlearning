@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 data/cache/
 data/features/
+.uv-cache/
+.incoming/
