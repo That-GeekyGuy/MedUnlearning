@@ -14,6 +14,7 @@ not used.
 - Computed once per image on GPU in float32 (batch 256), stored as float32 `(N, 1280)` in ascending `image_name`
   order, with the `tensor_sha256` (M1.1) of the array recorded. Features computed on different hardware are never
   mixed.
+  Builder's choice: TF32 off for the extraction (cuDNN and matmul), deterministic algorithms on. Reason: "float32" means true float32, and PyTorch enables TF32 convolutions by default.
   Builder's choice: raw features, no standardisation. Reason: standardising with shard statistics would make a withdrawal change every row's input.
 
 ## M8.2 Objective (per shard)

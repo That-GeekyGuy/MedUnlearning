@@ -190,9 +190,15 @@ def test_features_equal_pooled_backbone(tiny_cache):
     assert F.dtype == np.float32 and F.shape == (6, 1280)
     m = backbone().to(DEV)
     assert not m.training and all(not mod.training for mod in m.modules())
-    with torch.no_grad():
-        x = _normalise(_images(tiny_cache, FNAMES).to(DEV))
-        ref = torch.flatten(m.avgpool(m.features(x)), 1).cpu().numpy()
+    old = torch.backends.cudnn.allow_tf32
+    torch.backends.cudnn.allow_tf32 = False  # extract_features computes in true float32 (M8.1)
+    try:
+        with torch.no_grad():
+            x = _normalise(_images(tiny_cache, FNAMES).to(DEV))
+            ref = torch.flatten(m.avgpool(m.features(x)), 1).cpu().numpy()
+    finally:
+        torch.backends.cudnn.allow_tf32 = old
+    assert torch.backends.cudnn.allow_tf32 == old  # extract_features restored the caller's flag
     assert np.allclose(F, ref, rtol=1e-4, atol=1e-5)
 
 
