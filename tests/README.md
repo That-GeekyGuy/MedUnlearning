@@ -8,4 +8,5 @@ Run on the GPU server: `tools/remote.sh run uv run pytest -q`.
 | `test_results.py` | `write_result` refuses incomplete provenance and writes atomically; `collect` fills every key |
 | `test_raw.py` | `load_labels` accepts the fixture and refuses duplicate names, missing benign_malignant and inconsistent targets |
 | `test_units.py` | exact-duplicate removal, pHash/NCC candidate pairs and placement-unit gluing on synthetic images |
+| `test_partition.py` | whole-unit placement, split fractions and malignant rate, hospital IID/non-IID, shard cap, slices, seeds, manifest hash |
 | `fixtures/` | small hand-made inputs |
