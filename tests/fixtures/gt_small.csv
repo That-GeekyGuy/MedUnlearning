@@ -1,0 +1,7 @@
+image_name,patient_id,lesion_id,sex,age_approx,anatom_site_general_challenge,diagnosis,benign_malignant,target
+ISIC_0000001,IP_0000001,IL_0000001,male,45,head/neck,unknown,benign,0
+ISIC_0000002,IP_0000001,IL_0000002,male,45,torso,nevus,benign,0
+ISIC_0000003,IP_0000002,IL_0000003,female,60,upper extremity,melanoma,malignant,1
+ISIC_0000004,IP_0000003,IL_0000004,,,,unknown,benign,0
+ISIC_0000005,IP_0000004,IL_0000005,female,35,lower extremity,unknown,benign,0
+ISIC_0000006,IP_0000004,IL_0000006,female,35,torso,melanoma,malignant,1
