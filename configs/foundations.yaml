@@ -1,0 +1,22 @@
+{
+  "paths": {
+    "labels": "/workspace/v2/data/gt_v2.csv",
+    "jpeg": "/scratch/isic/jpeg",
+    "manifest": "/workspace/v2/data/MANIFEST.sha256",
+    "cache": "/workspace/v2/data/cache",
+    "features": "/workspace/v2/data/features",
+    "runs": "/workspace/v2/data/runs/foundations",
+    "results": "/workspace/v2/data/runs/foundations/results",
+    "disk": "/workspace"
+  },
+  "data": {"n_images": 33126, "image_size": 256, "max_hamming": 4, "ncc_threshold": 0.98, "workers": 48},
+  "partition": {"seeds": [0, 1, 2], "modes": ["iid", "non_iid"], "shard_size": 1000, "min_images": 1000,
+                "subsample": null},
+  "train": {"device": "cuda", "epochs": 4, "batch_size": 64},
+  "merges": ["ties", "fisher", "uniform", "weighted"],
+  "revoke": {"sample": 20},
+  "head": {"grid": [0.0001, 0.001, 0.01, 0.1]},
+  "bootstrap": {"n": 1000, "seed": 0},
+  "disk_gb": {"reserve": 5, "fetch-check": 0, "fingerprint": 0.1, "cache": 7, "features": 0.2, "partition": 0.05,
+              "train": 0.2, "merge": 0.05, "evaluate": 0.01, "revoke": 0.01, "compare": 0.01}
+}
