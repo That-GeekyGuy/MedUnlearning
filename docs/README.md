@@ -6,6 +6,7 @@ Design, plans and notes for MedUnlearning v2.
 |---|---|
 | `design/` | the approved design of project 1 (foundations); see `design/README.md` |
 | `plans/` | the step-by-step implementation plan of project 1; see `plans/README.md` |
+| `method/` | the clean-room method specification (M1-M8) that all code is written from; see `method/README.md` |
 | `README.md` | this file, plus the decisions recorded below |
 
 ## Decisions
