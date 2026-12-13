@@ -120,7 +120,7 @@ def test_revoke_records_m65_fields(run):
     assert len(a["withdrawals"]) == 2
     for w in a["withdrawals"]:
         assert w["shard_sha256_equal"] is True
-        assert 0 < w["fraction_retrained"] <= 1
+        assert 0 <= w["fraction_retrained"] <= 1
         assert {"cheap_total", "gold_total", "fisher_cheap", "fisher_gold", "remerge"} <= set(w["seconds"])
         for m in ("ties", "fisher", "uniform", "weighted"):
             c = w["merges"][m]

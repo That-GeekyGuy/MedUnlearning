@@ -553,7 +553,7 @@ def _withdraw_a(ctx, i, p, m, ings, base_rs, theta0, names, score, y, seed):
     gold_ordered = _ordered(m, {**ings, sid: g})
     return {
         "index": i, "patient": p, "shard": sid, "k": k, "images_withdrawn": len(new["exclude"]),
-        "fraction_retrained": sum(retained[k:]) / sum(retained),
+        "fraction_retrained": sum(retained[k:]) / sum(len(set(sl) - ings[sid]["exclude"]) for sl in shard["slices"]),
         "shard_sha256_equal": new["sha256"] == g["sha256"], "cheap_sha256": new["sha256"], "gold_sha256": g["sha256"],
         "merges": {mt: _compare(merged[mt], merge(gold_ordered, theta0, mt), score, y) for mt in ctx.cfg["merges"]},
         "seconds": {"cheap_total": s_cheap, "fisher_cheap": f_cheap, "gold_total": s_gold, "fisher_gold": f_gold,
