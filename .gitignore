@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 data/cache/
 data/features/
+data/torch/
 .uv-cache/
 .incoming/
 
