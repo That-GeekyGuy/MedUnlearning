@@ -7,6 +7,7 @@ Claims: none (infrastructure; supports every claim by guaranteeing provenance).
 Spec: none (infrastructure).
 """
 import json
+import re
 
 import pytest
 
@@ -35,8 +36,13 @@ def test_write_result_roundtrip(tmp_path):
 def test_collect_fills_every_key():
     prov = _prov()
     assert set(REQUIRED_KEYS) <= set(prov)
-    assert len(prov["commit"]) >= 7
+    assert re.fullmatch(r"[0-9a-f]{40}", prov["commit"])
     assert prov["threads"] >= 1
     assert prov["data_sha256"] == "d" * 64
     assert prov["seeds"] == [0]
     assert prov["started_utc"] <= prov["ended_utc"]
+
+
+def test_write_result_rejects_unknown_commit(tmp_path):
+    with pytest.raises(ValueError):
+        write_result(tmp_path / "r.json", {"x": 1}, {**_prov(), "commit": "unknown"})

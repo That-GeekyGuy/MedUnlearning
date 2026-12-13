@@ -9,6 +9,7 @@ Spec: none (infrastructure).
 import hashlib
 import json
 import platform
+import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,11 +29,15 @@ def _run(*cmd):
         return "unknown"
 
 
+COMMIT_RE = re.compile(r"[0-9a-f]{40}")
+
+
 def _commit():
     shipped = ROOT / "COMMIT"
-    if shipped.is_file():
-        return shipped.read_text().strip()
-    return _run("git", "-C", str(ROOT), "rev-parse", "HEAD")
+    sha = shipped.read_text().strip() if shipped.is_file() else _run("git", "-C", str(ROOT), "rev-parse", "HEAD")
+    if not COMMIT_RE.fullmatch(sha):
+        raise RuntimeError(f"cannot determine the git commit (COMMIT file or git rev-parse gave {sha!r})")
+    return sha
 
 
 def _hardware():
