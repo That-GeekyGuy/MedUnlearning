@@ -14,27 +14,35 @@ is retrained without them, and the global model is re-merged. Consent covers all
 
 ## M6.2 Cheap path: resume from the slice before the patient
 
-For an affected shard with `k` = the lowest slice index holding a withdrawn image:
-1. If `k == 0`, start from theta0 with fresh optimiser and scaler; otherwise load checkpoint `k - 1` (M4.7, deep copy).
-2. Train slices `k..4` with `exclude` = the withdrawn images (M4.2). A slice emptied by the exclusion is a no-op that
-   still writes its checkpoint.
-3. Run the Fisher pass over all retained images of the shard (M4.8) and form the new ingredient (M4.9), stored as a new
-   version; the old one is kept.
+Each shard keeps a cumulative `exclude` set: every image withdrawn from that shard so far, over all earlier
+revocations plus the current one. Every revocation of a shard starts from that shard's **current (latest) ingredient
+version** and its checkpoints, which were trained with the previous cumulative `exclude`.
+
+For an affected shard with `k` = the lowest slice index holding an image withdrawn **now**:
+1. If `k == 0`, start from theta0 with fresh optimiser and scaler; otherwise load checkpoint `k - 1` (M4.7, deep copy)
+   of the shard's current ingredient version.
+2. Train slices `k..4` with the cumulative `exclude` (M4.2). A slice emptied by the exclusion is a no-op that still
+   writes its checkpoint.
+3. Run the Fisher pass over all images of the shard not in the cumulative `exclude` (M4.8) and form the new
+   ingredient (M4.9), stored as a new version; earlier versions are kept.
+
+Checkpoints before `k` of the current version were trained with slices that the new withdrawal does not touch, and
+earlier withdrawals are already excluded from them, so they equal the gold run's states (M6.4).
 
 Every other shard is untouched.
 
 ## M6.3 Re-merge
 
 - Linear merges (M5.2): `N' = N - w_r * tau_r + w_r' * tau_r'`, `D' = D - w_r + w_r'`, `Delta' = N' / D'`, using the
-  stored old `(tau_r, w_r)` and the new `(tau_r', w_r')`. For `weighted`, `w_r' = n_r'` (fewer images); for `fisher`,
+  stored `(tau_r, w_r)` of the shard's current version and the new `(tau_r', w_r')`. For `weighted`, `w_r' = n_r'` (fewer images); for `fisher`,
   the new floored Fisher.
 - TIES: recomputed from all current task vectors (M5.3).
 
 ## M6.4 Gold standard
 
 The gold model for a revocation holds the partition fixed: retrain each affected shard **from theta0 through all five
-slices** with the same `exclude`, same seed and same code (M4.2 with `start_slice = 0`), keep every other ingredient,
-and merge from scratch in shard order. This is the retrain-one-shard comparison of SISA.
+slices** with the same cumulative `exclude` (every image withdrawn from that shard so far), same seed and same code
+(M4.2 with `start_slice = 0`), keep every other shard's current ingredient, and merge from scratch in shard order. This is the retrain-one-shard comparison of SISA.
 
 Why the cheap path equals gold: (1) the patient's images lie in one slice, so slices before `k` see identical data in
 both runs; (2) so checkpoint `k - 1` equals the gold run's state after slice `k - 1`; (3) both then train slices

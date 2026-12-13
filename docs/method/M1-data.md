@@ -14,8 +14,10 @@ Lines marked `Builder's choice:` are decisions the allowed sources do not make; 
   sort the list ascending, then index it with `rng.permutation(len(list))`.
 - **Sort order** of strings is Python's default (code-point) order. Hospital ids are `H0`..`H5`; shard ids are
   `H{h}_S{s}`; "shard order" means ascending `(h, s)` as integers, not string order.
+  Builder's choice: the id formats `H{h}` and `H{h}_S{s}`. Reason: the allowed sources do not fix an id format; these are short and sort by hospital.
 - **Tensor hash.** `tensor_sha256(d)` for a dict of named tensors: SHA-256 over, for each name in sorted order, the
-  UTF-8 name, a zero byte, the dtype string (e.g. `float64`), a zero byte, the shape as comma-separated decimal, a zero
+  UTF-8 name, a zero byte, the dtype string (`str(t.dtype).removeprefix("torch.")` for a torch tensor,
+  `str(a.dtype)` for a NumPy array, e.g. `float64`), a zero byte, the shape as comma-separated decimal, a zero
   byte, and the raw little-endian bytes of the contiguous CPU tensor. File formats are free; hashes are defined on
   tensors, so the same tensors always give the same hash.
 - **Determinism.** `PYTHONHASHSEED=0`, `torch.set_num_threads(1)`, seeded generators everywhere. On GPU additionally
@@ -57,7 +59,7 @@ One rule, used for the 256 px cache (M1.7) and for the NCC pixels (M1.6):
 2. Centre crop to a square: `side = min(W, H)`, `left = (W - side) // 2`, `top = (H - side) // 2`.
    Builder's choice: centre crop to square rather than squashing the aspect ratio. Reason: ISIC lesions are centred, and a square keeps rotations by 90 degrees shape-preserving.
 3. Resize the square to `S x S` with `Image.Resampling.LANCZOS` (`reducing_gap=None`).
-   Builder's choice: Lanczos filter. Reason: anti-aliased downscaling from up to 6000 px; deterministic in a pinned Pillow version.
+   Builder's choice: Lanczos filter. Reason: anti-aliased downscaling from large originals; deterministic in a pinned Pillow version.
 
 The Pillow version is recorded in every provenance block.
 
@@ -65,8 +67,10 @@ The Pillow version is recorded in every provenance block.
 
 - `sha256` of each JPEG's file bytes. Images sharing a `sha256` form a duplicate group.
 - Keep the lexicographically first `image_name` of each group; drop the rest from every later stage.
-- If a group has conflicting `target` values: stop with an error (the sources report none; the owner decides).
+- If a group has conflicting `target` values: stop with an error.
+  Builder's choice: conflicting labels stop the run. Reason: no allowed source says which label wins, so the owner decides.
 - If a group spans several patients, those patients are glued as if by a confirmed near-duplicate pair (M1.6).
+  Builder's choice: a cross-patient exact duplicate glues patients. Reason: identical bytes are the strongest possible near-duplicate, so they must not straddle splits.
 
 ## M1.6 Near duplicates and placement units
 

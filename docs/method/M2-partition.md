@@ -9,7 +9,7 @@ Assign an ordered list of units to bins `0..B-1` with target proportions `p` (su
 keep `a_b` (images in bin `b`) and `A` (images assigned so far), all starting at 0. For each unit `u` in order:
 `d_b = p_b * (A + n_images(u)) - a_b`; put `u` in the bin with the largest `d_b` (ties: lowest bin index);
 then `a_b += n_images(u)`, `A += n_images(u)`.
-Builder's choice: greedy image-deficit assignment of whole units. Reason: units range from 2 to about 200 images, so splitting by unit count alone misses image fractions by more than 0.01.
+Builder's choice: greedy image-deficit assignment of whole units. Reason: units differ widely in image count, so splitting by unit count alone can miss the image fractions by more than 0.01.
 
 ## M2.2 Optional subsample (debug runs only)
 
@@ -53,9 +53,10 @@ Per hospital `h` with `n_h` images:
   not the nominal size; with the nominal size leftovers pile into the last shard).
   Builder's choice: `K_h = ceil(n_h / 1000)`. Reason: it keeps every shard at or below 1,020 images; the sources fix the cap rule but not the shard count.
 - Unit order: sort by `(-n_pos, -n_images, rank)`, where `rank` is the unit's position in the seeded permutation with
-  `derive_seed(seed, "pack", h)` (positive-heaviest first).
+  `derive_seed(seed, "pack", f"H{h}")` (the label is the string hospital id, e.g. `"H0"`), so positive-heaviest first.
 - Each unit goes into the shard with the fewest positive images among the shards that still have room
   (`images + n_images(u) <= cap_h`); ties: fewest images, then lowest shard index.
+  Builder's choice: positive-heaviest units first, each into the least-positive shard with room. Reason: the allowed sources say only "greedy packing of whole units into bins, balancing positives under a size cap"; this is the plainest greedy rule that does it.
 - If no shard has room, the unit goes to the shard with the fewest images (ties: lowest index) and the overflow is
   recorded in the manifest. A test checks overflow does not happen on the real data at the headline settings.
 

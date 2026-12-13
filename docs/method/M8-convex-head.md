@@ -22,12 +22,17 @@ For the shard's retained images `j = 1..n`: `x~_j = (x_j, 1)` in float64 (1281-d
 `theta = (w, b)` (1281-d, bias last). Class weights as A (M4.4), computed over the shard's retained images:
 `c_j = w_pos = n_neg / n_pos` for positives (1 if either count is 0), `c_j = 1` for negatives.
 
-`f(theta) = (1/n) * sum_j c_j * (softplus(z_j) - y_j * z_j) + (lambda / 2) * ||w||^2`, with `z_j = x~_j . theta`.
+`f(theta) = (1/n) * sum_j c_j * (softplus(z_j) - y_j * z_j) + (lambda / 2) * ||theta||^2`, with `z_j = x~_j . theta`.
 
-The bias `b` is not regularised.
+All 1281 coordinates are regularised, the bias included. This overrides plan Task 2 Step 2 ("bias unregularised") per
+Controller Ruling 5.
 
-- Gradient: `g = (1/n) * X~^T (c * (sigmoid(z) - y)) + lambda * (w, 0)`.
-- Hessian: `H = (1/n) * X~^T diag(c * sigmoid(z) * (1 - sigmoid(z))) X~ + lambda * diag(1, ..., 1, 0)`.
+- Gradient: `g = (1/n) * X~^T (c * (sigmoid(z) - y)) + lambda * theta`.
+- Hessian: `H = (1/n) * X~^T diag(c * sigmoid(z) * (1 - sigmoid(z))) X~ + lambda * I`.
+
+The loss term is convex and the penalty makes `f` lambda-strongly convex (`H >= lambda * I` everywhere), so `f` has
+exactly one minimiser `theta*`, Newton's method converges to it even when a shard has no positive (or no negative)
+image, and for any `theta`: `||theta - theta*||_2 <= ||g(theta)||_2 / lambda` for the full 1281-d vector.
 
 ## M8.3 Newton solver in float64
 
@@ -43,23 +48,19 @@ The bias `b` is not regularised.
 
 ## M8.4 Certificate
 
-For a posted head `theta` and the shard's retained data: `grad_norm = ||g(theta)||_2` (M8.2 with that data and
-`lambda`), and `certificate = grad_norm / lambda`. Anyone holding the retained features can compute it on any
+For a posted head `theta` and the shard's current retained data: `grad_norm = ||g(theta)||_2` (M8.2 with that data
+and the run's lambda), and `certificate = grad_norm / lambda`. By M8.2 the certificate bounds the distance from
+`theta` to the unique honest optimum on the retained data. Anyone holding the retained features can compute it on any
 hardware. An honest retrain has `grad_norm < 1e-10`; a head still fitted to a withdrawn patient has a much larger
 gradient on the retained data.
 
-Caveat: the bound "distance to the true optimum <= grad_norm / lambda" follows from lambda-strong convexity, which this
-objective has in `w` only, because the bias is not regularised. For the full 1281-d vector the bound needs the bias
-regularised too; with the bias unregularised it holds for `w` when `b` is first set to its optimum for that `w`. The
-owner is asked to choose (see the Task 2 report); until then the certificate is computed exactly as defined above and
-the caveat is reported next to it.
+## M8.5 Lambda: one per run, chosen on validation only
 
-## M8.5 Lambda, chosen on validation only
-
-Grid `lambda in {1e-4, 1e-3, 1e-2, 1e-1}`. For each lambda: fit every shard head (M8.3), merge (M8.6), and compute the
-merged head's AUROC on `val`. Per merge method, choose the lambda with the highest val AUROC; ties go to the larger
-lambda. The test split is never used. The chosen lambda is used for every later fit and revocation of that run.
-Builder's choice: lambda chosen per merge method on the merged head's val AUROC, ties to the larger lambda. Reason: what is deployed is the merged head; a larger lambda gives a stronger certificate.
+Grid `lambda in {1e-4, 1e-3, 1e-2, 1e-1}`. For each lambda: fit every shard head (M8.3), merge them with TIES (M8.6;
+TIES is the first primary merge of the headline settings), and compute the merged head's AUROC on `val`. The run
+`(seed, mode)` uses the single lambda with the highest val AUROC; ties go to the smaller lambda. Every shard head,
+certificate, merge method and revocation of that run uses this one lambda. The test split is never used.
+(Controller ruling.)
 
 ## M8.6 Merges on the head weights only
 
@@ -71,7 +72,9 @@ are exactly M5 applied to these vectors (uniform, weighted, Fisher with floor 1e
 
 ## M8.7 Revocation
 
-Remove the patient's rows from the affected shard, refit that shard's head from `theta = 0` (M8.3) with the chosen
-lambda, recompute its `n` and Fisher, record its certificate on the retained data, and re-merge exactly as M6.3
-(closed form for the linear merges, recomputation for TIES). For comparison, also record the certificate of the old
-head (not unlearned) on the same retained data. `NotInTrainPool` rules are those of M6.1.
+The shard's `exclude` set is cumulative, as in M6.2: every image withdrawn from that shard so far. Remove those rows
+from the shard, refit the head from `theta = 0` (M8.3) with the run's lambda on the current retained set, recompute
+its `n` and Fisher, record its certificate on that retained set, and re-merge exactly as M6.3 (closed form for the
+linear merges against the shard's current ingredient version, recomputation for TIES). For comparison, also record
+the certificate of the previous head version (not unlearned) on the same retained set. `NotInTrainPool` rules are
+those of M6.1.

@@ -68,3 +68,4 @@ For the `K` task vectors `tau_1..tau_K` of length `P`:
 - The uniform merge computed on CPU and on GPU is bit-identical (division by a tensor).
 - For the linear merges, adding the per-hospital sums `(N_h, D_h)` and then dividing equals the flat merge over all
   shards (two-level merging is the same merge).
+  Builder's choice: test the two-level identity. Reason: it follows from the running-sum algebra (formal foundations Part A) and checks that per-hospital sums can be combined.

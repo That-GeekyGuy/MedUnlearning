@@ -22,11 +22,14 @@ Headline: **AUROC**. Alongside: **PR-AUC** and **sensitivity at 95% specificity*
 
 ## M7.3 Bootstrap: 1,000 resamples, patient-level
 
-- Resampling unit: the **patient**. Each resample draws `n_patients` patient ids with replacement from the sorted
-  unique test patients and takes all images of each draw (a patient drawn twice counts twice).
-  Image-level resampling treats one patient's images as independent and understates the interval.
-- Generator: `default_rng(seed)` with the bootstrap's own seed argument (default 0), one generator per call.
-- A resample with no positive or no negative image is discarded and drawn again; the number of redraws is recorded.
+- Resampling unit: the **patient** (`docs/paper/threats-to-validity.md`: "paired bootstrap on same resample,
+  patient-level"). Each draw takes the test patients' ids in ascending order (`n_patients` of them) and picks
+  `rng.integers(0, n_patients, size=n_patients)` of them with replacement, then takes all images of each picked patient
+  (a patient picked twice counts twice).
+- Generator: one `np.random.default_rng(derive_seed(seed, "bootstrap"))` per bootstrap call (M1.1), where `seed` is the
+  call's seed argument (default 0).
+- A draw with no positive or no negative image is discarded and drawn again from the same generator; the number of
+  redraws is recorded.
   Builder's choice: redraw resamples that contain one class only. Reason: AUROC is undefined on them; with few positives they are possible on small sets.
 - 1,000 valid resamples. Interval: 2.5% and 97.5% quantiles (`np.quantile`, default linear method). The point estimate
   is the metric on the full test set, not the bootstrap mean.
@@ -39,8 +42,10 @@ resampled differences). A difference is significant when `[lo, hi]` excludes 0. 
 a test.
 
 Pooled over seeds (each seed has its own test split): the statistic is the mean over seeds of the per-seed
-`metric(B) - metric(A)`; each resample draws patients independently within every seed's test set and averages the
-per-seed differences.
+`metric(B) - metric(A)`. One generator `np.random.default_rng(derive_seed(seed, "bootstrap"))` serves the whole pooled
+bootstrap. Within each resample the run seeds are processed in ascending order, and for each one the draw is
+`rng.integers(0, n_patients_s, size=n_patients_s)` over that seed's sorted test patients; if that draw has a single
+class, only that seed's draw is redrawn. The resample's value is the mean of the per-seed differences.
 Builder's choice: average per-seed paired differences, resampling within seed. Reason: the seeds' test splits overlap in patients, so pooling images across seeds would count patients twice.
 
 ## M7.5 Acceptance rule (owner, 2026-12-13)
