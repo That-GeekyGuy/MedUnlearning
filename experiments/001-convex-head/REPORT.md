@@ -27,7 +27,9 @@ Patient-level, 1,000 resamples, bootstrap seed 0 (M7.4); `no_worse` is `hi >= 0`
 
 No resample had only one class, so none was redrawn. With the Fisher merge, B is significantly higher (the interval
 is above 0) in both modes. With TIES, B's point estimate is lower but the interval includes 0, so the rule's "no worse"
-holds. TIES is B's weakest merge in every cell (table 2), and TIES is also the merge that chose B's lambda (M8.5).
+holds. TIES gives B its lowest pooled AUROC(B) - AUROC(A) in both modes (-0.0081 IID, -0.0066 non-IID) and B's
+lowest per-cell AUROC in 4 of 6 cells (table 2; not in seed1 non-IID, where uniform is lower, nor in seed2 IID, where
+weighted is lower). TIES is also the merge that chooses B's lambda (M8.5).
 
 ## 2. Per cell: test metrics (AUROC / PR-AUC / sensitivity at 95% specificity)
 
@@ -128,7 +130,7 @@ any v2 claim; they are listed only to catch gross differences.
 | retrain of the affected shard | about 11 s, 74% Fisher pass | 6.32 s median, Fisher share 0.786 | H100 MIG slice vs RTX 4060; fp16 autocast in v2's training; the Fisher pass is batch-of-one in both, so it dominates in both |
 | closed-form re-merge | about 18 ms | 10.7-36.7 ms median for the linear merges; TIES recompute 3.95 s | v2 recomputes TIES from all task vectors (M5.3); the outline does not name the merge behind its figure |
 | cheap path slower than the theta0 retrain | 140 of 461 | 31 of 120 | same direction: the Fisher pass dominates both paths |
-| best merge AUROC (shard size 1,000) | greedy 0.8449 (IID) / 0.8474 (non-IID); FedAvg 0.8708 / 0.8680 | not run (greedy and FedAvg belong to project 2); A's best merge per cell 0.8079-0.8605 | different seeds (old: 10 seeds), split rule (Rulings 7 and 9), clean-room choices (M1.4 centre crop, M4 class weighting per slice, BatchNorm frozen) |
+| best merge AUROC (shard size 1,000) | greedy 0.8449 (IID) / 0.8474 (non-IID); FedAvg 0.8708 / 0.8680 | not run (greedy and FedAvg belong to project 2); A's best merge per cell 0.8035-0.8605 | different seeds (old: 10 seeds), split rule (Rulings 7 and 9), clean-room choices (M1.4 centre crop, M4 class weighting per slice, BatchNorm frozen) |
 | TIES - uniform, TIES - Fisher (A) | -0.0037 and -0.0017 over 20 cells | not tested in v2 (no A-vs-A bootstrap was run) | - |
 | test positives per seed | 108 to 123 | 116 in every cell | Ruling 9 balances malignant images across splits by deficit |
 | near-duplicate glued units | not given in the outline | 0 linked pairs, 0 glued units | - |
@@ -142,4 +144,13 @@ any v2 claim; they are listed only to catch gross differences.
   - Membership-inference leakage was not measured (project 2).
   - The A-vs-B AUROC comparison rests on 3 seeds only.
 - **Caveat on lambda.** B's lambdas (0.0001 or 0.01) were chosen by the val AUROC of the TIES merge, as M8.5 requires,
-  and TIES is B's weakest merge here.
+  and TIES gives B its lowest pooled AUROC difference in both modes and its lowest per-cell AUROC in 4 of 6 cells.
+- **Limitation: lambda at the edge of the grid.** Lambda 0.0001, the smallest value of the grid {1e-4, 1e-3, 1e-2,
+  1e-1}, was chosen in 2 of 6 cells (seed1 IID, seed2 IID). The val optimum may lie below the grid there; the grid is
+  fixed by M8.5 and was not widened.
+- **Limitation: no glued units in the real data.** With 0 linked pairs (section 6), every placement unit is one
+  patient, so gluing patients into a unit (Review Focus 4) is exercised only by the tests (`tests/test_units.py`,
+  `tests/test_revoke.py`, `tests/test_cli.py`), not by the real data. The evidence that the 0 is real comes from the
+  server's `/workspace/v2/data/runs/foundations/units/pairs.csv` (sha256 in `data/units.json`): there the largest NCC
+  of the 11,794 candidate pairs is 0.970, no NCC is NaN, and 27 pairs have Hamming distance 0. Those three figures were
+  read from that server file during review; they are not recorded in a committed result file.

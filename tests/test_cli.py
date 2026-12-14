@@ -1,6 +1,6 @@
 """Tests for the pipeline CLI (mu.cli) on a tiny synthetic data set, end to end on CPU.
 
-Purpose: check that every stage (fetch-check, fingerprint, partition, cache, features, train, merge, revoke, evaluate, compare) runs end to end and writes result files with provenance; that a stage killed mid-way and rerun gives the same results file as an uninterrupted run (Review Focus 1); that a stage with too little free space exits non-zero and leaves no partial file (Review Focus 5); and that withdrawals record the M6.5 fields.
+Purpose: check that every stage (fetch-check, fingerprint, partition, cache, features, train, merge, revoke, evaluate, compare) runs end to end and writes result files with provenance; that a stage killed mid-way (train after one shard, revoke after one withdrawal) and rerun gives the same results file as an uninterrupted run (Review Focus 1); that the decision rule refuses B when any AUROC interval has hi < 0, a withdrawal is uncertified, or B is not faster; that a stage with too little free space exits non-zero and leaves no partial file (Review Focus 5); and that withdrawals record the M6.5 fields.
 Inputs: 120 synthetic JPEGs (40 patients, one cross-patient exact duplicate, one cross-patient near duplicate) and a labels csv written into tmp_path; a config with tiny sizes (32 px, shards of 6 images, 1 epoch, CPU).
 Outputs: pass/fail.
 Claims: all (the pipeline that produces every result file of this project).
@@ -19,7 +19,7 @@ import pytest
 from PIL import Image
 
 import mu.cli
-from mu.cli import main
+from mu.cli import _summary, decide, main
 
 SITES = ["torso", "head/neck", "lower extremity", "upper extremity"]
 COLUMNS = ["image_name", "patient_id", "lesion_id", "sex", "age_approx", "anatom_site_general_challenge",
@@ -76,7 +76,7 @@ def _config(root: Path, data: Path, runs: str = "runs", results: str = "results"
 def _strip(x):
     """Drop what legitimately differs between two runs: provenance, wall-clock seconds, file paths."""
     if isinstance(x, dict):
-        return {k: _strip(v) for k, v in x.items() if k not in ("provenance", "seconds", "path")}
+        return {k: _strip(v) for k, v in x.items() if k not in ("provenance", "path") and "seconds" not in k}
     if isinstance(x, list):
         return [_strip(v) for v in x]
     return x
@@ -178,3 +178,61 @@ def test_insufficient_space_fails_without_partial_file(run, monkeypatch):
     assert e.value.code not in (0, None)
     assert not (root / "results_full/seed0_iid/partition.json").exists()
     assert not (root / "runs_full/seed0_iid/manifest.json").exists()
+
+
+def _boot(hi):
+    return {"diff": 0.0, "lo": min(hi, 0.0) - 0.01, "hi": hi, "no_worse": hi >= 0}
+
+
+def _auroc(bad_hi=None):
+    out = {mode: {m: _boot(0.01) for m in ("ties", "fisher", "uniform", "weighted")} for mode in ("iid", "non_iid")}
+    if bad_hi is not None:
+        out["non_iid"]["ties"] = _boot(bad_hi)
+    return out
+
+
+def test_decide_keeps_b_only_when_every_part_holds():
+    fast, slow = [10.0, 11.0, 12.0], [1.0, 1.0, 1.0]
+    assert decide(_auroc(), fast, slow, 3, [])["keep_b"] is True
+    assert decide(_auroc(bad_hi=-0.001), fast, slow, 3, [])["keep_b"] is False  # one interval below 0
+    d = decide(_auroc(), fast, slow, 2, [])  # one withdrawal not certified
+    assert d["certificate"]["better"] is False and d["keep_b"] is False
+    d = decide(_auroc(), fast, [20.0, 20.0, 20.0], 3, [])  # B not faster
+    assert d["withdrawal_seconds"]["better"] is False and d["keep_b"] is False
+    assert decide(_auroc(), fast, slow, 3, ["seed1_iid"])["keep_b"] is False  # a cell missing
+
+
+def test_uncertified_withdrawals_are_not_counted():
+    def w(new, prev):
+        return {"merges": {}, "seconds": {"withdrawal": 1.0},
+                "certificate": {"new": {"grad_norm": new}, "previous": {"grad_norm": prev}}}
+    rows = [w(1e-11, 1e-3), w(2e-10, 1e-3), w(1e-11, 1e-12)]  # honest; gradient too large; previous not larger
+    assert _summary(rows, "B")["certified"] == 1
+
+
+def test_killed_revoke_rerun_gives_same_result(run, monkeypatch):
+    root, _ = run
+    cfg4 = _config(root, root / "data", runs="runs_rk", results="results_rk")
+    shutil.copytree(root / "runs", root / "runs_rk")
+    shutil.copytree(root / "results", root / "results_rk")
+    shutil.rmtree(root / "runs_rk/seed0_iid/A/revoke")
+    (root / "results_rk/seed0_iid/A/revoke.json").unlink()
+    real, calls = mu.cli._withdraw_a, []
+
+    def dying(*a, **k):
+        calls.append(1)
+        if len(calls) == 2:
+            raise KeyboardInterrupt("simulated kill")
+        return real(*a, **k)
+
+    args = ["revoke", "--config", str(cfg4), "--recipe", "A", "--seed", "0", "--mode", "iid", "--sample", "2"]
+    monkeypatch.setattr(mu.cli, "_withdraw_a", dying)
+    with pytest.raises(KeyboardInterrupt):
+        main(args)
+    assert (root / "runs_rk/seed0_iid/A/revoke/00.json").exists()
+    assert not (root / "runs_rk/seed0_iid/A/revoke/01.json").exists()
+    assert not (root / "results_rk/seed0_iid/A/revoke.json").exists()
+    monkeypatch.setattr(mu.cli, "_withdraw_a", real)
+    assert main(args) == 0
+    got = _strip(_load(root / "results_rk/seed0_iid/A/revoke.json"))
+    assert got == _strip(_load(root / "results/seed0_iid/A/revoke.json"))

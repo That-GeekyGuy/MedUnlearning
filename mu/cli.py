@@ -643,6 +643,31 @@ def _summary(rows, r):
 
 # ---------- compare ----------
 
+def decide(auroc, secs_a, secs_b, certified, missing):
+    """M7.5 and the pre-registered measures (experiments/001-convex-head/README.md): keep B only if every (mode, merge)
+    bootstrap is no worse, B's median withdrawal seconds over the paired withdrawals is lower than A's, every B
+    withdrawal is certified, and no cell is missing."""
+    n = len(secs_a)
+    med_a = float(np.median(secs_a)) if n else None
+    med_b = float(np.median(secs_b)) if n else None
+    faster = sum(b < a_ for a_, b in zip(secs_a, secs_b))
+    seconds_better = n > 0 and med_b < med_a
+    cert_all = n > 0 and certified == n
+    all_no_worse = bool(auroc) and all(v["no_worse"] for d in auroc.values() for v in d.values())
+    decided = not missing
+    decision = {
+        "decided": decided, "missing_cells": list(missing),
+        "auroc_no_worse_everywhere": all_no_worse,
+        "withdrawal_seconds": {"n_paired": n, "median_A": med_a, "median_B": med_b, "B_faster_in": faster,
+                               "better": seconds_better},
+        "certificate": {"B_certified": certified, "n": n, "A_has_certificate": False,
+                        "better": cert_all},
+        "other_measure_better": seconds_better and cert_all,
+    }
+    decision["keep_b"] = decided and all_no_worse and decision["other_measure_better"]
+    return decision
+
+
 def stage_compare(ctx, a):
     """M7.4-M7.5: paired bootstrap of AUROC(B) - AUROC(A) per mode and merge, pooled over seeds; the named measures."""
     ctx.need("compare")
@@ -680,24 +705,7 @@ def stage_compare(ctx, a):
             if per[mt]:
                 boot = paired_bootstrap_pooled(per[mt], n=bc["n"], seed=bc["seed"])
                 auroc[mode][mt] = {**boot, "no_worse": no_worse(boot), "seeds": sorted(per[mt])}
-    n = len(secs["A"])
-    med_a = float(np.median(secs["A"])) if n else None
-    med_b = float(np.median(secs["B"])) if n else None
-    faster = sum(b < a_ for a_, b in zip(secs["A"], secs["B"]))
-    seconds_better = n > 0 and med_b < med_a
-    cert_all = n > 0 and certified == n
-    all_no_worse = bool(auroc) and all(v["no_worse"] for d in auroc.values() for v in d.values())
-    decided = not missing
-    decision = {
-        "decided": decided, "missing_cells": missing,
-        "auroc_no_worse_everywhere": all_no_worse,
-        "withdrawal_seconds": {"n_paired": n, "median_A": med_a, "median_B": med_b, "B_faster_in": faster,
-                               "better": seconds_better},
-        "certificate": {"B_certified": certified, "n": n, "A_has_certificate": False,
-                        "better": cert_all},
-        "other_measure_better": seconds_better and cert_all,
-    }
-    decision["keep_b"] = decided and all_no_worse and decision["other_measure_better"]
+    decision = decide(auroc, secs["A"], secs["B"], certified, missing)
     write_result(ctx.res / "compare.json", {"auroc": auroc, "cells": cells, "decision": decision},
                  ctx.prov(["B1"], ctx.manifest_line(FEATURE_FILE), pc["seeds"]))
 
