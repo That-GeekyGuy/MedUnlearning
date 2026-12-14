@@ -1,0 +1,48 @@
+{
+  "merges": {
+    "fisher": {
+      "seconds": 0.005012553185224533,
+      "tensor_sha256": "e2c3b797edd540b14303e5e9db0ba2f29c87374f4f45297e789c1dfcd12367d3"
+    },
+    "ties": {
+      "seconds": 0.0027005821466445923,
+      "tensor_sha256": "47557a14744ba6c5f6172abca133d4b6f4627ace8b32d29e972b4ed60bef6026"
+    },
+    "uniform": {
+      "seconds": 0.0002521015703678131,
+      "tensor_sha256": "e66c1289de3256bd841d65010290ad3fed56930e3063c85e5a6206329a589768"
+    },
+    "weighted": {
+      "seconds": 0.0001963973045349121,
+      "tensor_sha256": "2a38ef3ad21566c3c0e8f40af88fab93e1a342b362a87b796a14dd3b05b26386"
+    }
+  },
+  "provenance": {
+    "claims": [
+      "B1"
+    ],
+    "command": "python -m mu.cli merge --seed 0 --mode non_iid --config configs/foundations.yaml",
+    "commit": "8aef2d5d930af4d44f4700a52c2aa7571ef75f66",
+    "config_sha256": "93271abc2b697a5cc4b0b638506123734ee1f760c77a4213e868e531e74d47a9",
+    "data_sha256": "a7071d3c1f6f3a13e3996e5805da831e81946ac5b4ccd1b7994ca6fe83bf49aa",
+    "ended_utc": "2026-12-13T15:18:11.362938+00:00",
+    "hardware": {
+      "gpu": [
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "machine": "x86_64",
+      "mig_profile": "3g.40gb",
+      "platform": "Linux-5.15.0-1053-nvidia-x86_64-with-glibc2.39",
+      "python": "3.12.3"
+    },
+    "libraries": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130"
+    },
+    "seeds": [
+      0
+    ],
+    "started_utc": "2026-12-13T15:18:11.212118+00:00",
+    "threads": 1
+  }
+}

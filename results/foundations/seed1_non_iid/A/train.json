@@ -1,0 +1,287 @@
+{
+  "partition_sha256": "929d3b26b759db97d955b8a980219086f6b54b367ae56c3cf8f4bd6439f0b02d",
+  "provenance": {
+    "claims": [
+      "B1"
+    ],
+    "command": "python -m mu.cli train --seed 1 --mode non_iid --config configs/foundations.yaml",
+    "commit": "8aef2d5d930af4d44f4700a52c2aa7571ef75f66",
+    "config_sha256": "93271abc2b697a5cc4b0b638506123734ee1f760c77a4213e868e531e74d47a9",
+    "data_sha256": "c9e4da5450a3365a580ba46ad9785bdc7c525c556b853327a27e42e2a71b5320",
+    "ended_utc": "2026-12-13T15:52:38.360541+00:00",
+    "hardware": {
+      "gpu": [
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "machine": "x86_64",
+      "mig_profile": "3g.40gb",
+      "platform": "Linux-5.15.0-1053-nvidia-x86_64-with-glibc2.39",
+      "python": "3.12.3"
+    },
+    "libraries": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130"
+    },
+    "seeds": [
+      1
+    ],
+    "started_utc": "2026-12-13T15:52:38.221846+00:00",
+    "threads": 1
+  },
+  "seconds": {
+    "total": 183.91092159599066
+  },
+  "shards": [
+    {
+      "n": 990,
+      "seconds": {
+        "fisher": 6.096461515873671,
+        "slices": 5.232566267251968,
+        "total": 11.329027783125639
+      },
+      "sha256": "d06bbeb842c24b95257fdcce950a5b6d145bd306d8189515ec5e246a0deb6f52",
+      "shard": "H0_S0"
+    },
+    {
+      "n": 963,
+      "seconds": {
+        "fisher": 5.352605786174536,
+        "slices": 3.1248342134058475,
+        "total": 8.477439999580383
+      },
+      "sha256": "05a0e5660120d9e44b546400cbce38d8d3b56add670fb9b83e468ef3eb1eaacc",
+      "shard": "H0_S1"
+    },
+    {
+      "n": 960,
+      "seconds": {
+        "fisher": 5.496960110962391,
+        "slices": 1.971324633806944,
+        "total": 7.468284744769335
+      },
+      "sha256": "1185df9e0d744de7a109714f68b80e1cc1ac0b520df0a4d20ce12cc1925f6d7e",
+      "shard": "H0_S2"
+    },
+    {
+      "n": 960,
+      "seconds": {
+        "fisher": 5.626638915389776,
+        "slices": 2.0089360997080803,
+        "total": 7.6355750150978565
+      },
+      "sha256": "aad517f117b052420ffa756403e302344803ce166afda8454f703be7de286313",
+      "shard": "H0_S3"
+    },
+    {
+      "n": 990,
+      "seconds": {
+        "fisher": 5.615844361484051,
+        "slices": 2.473805360496044,
+        "total": 8.089649721980095
+      },
+      "sha256": "304612e7dfd5ac0c1f66d3fe978d5fdc51a57bd5fb98c606adf7c0d9ef0c0f28",
+      "shard": "H0_S4"
+    },
+    {
+      "n": 961,
+      "seconds": {
+        "fisher": 5.281935591250658,
+        "slices": 1.9177270755171776,
+        "total": 7.199662666767836
+      },
+      "sha256": "b26ed045a064244bf4fa1ddde6dcf8d2b052ff368f6b25d9289066aa9c853919",
+      "shard": "H0_S5"
+    },
+    {
+      "n": 834,
+      "seconds": {
+        "fisher": 4.551479510962963,
+        "slices": 2.274142548441887,
+        "total": 6.82562205940485
+      },
+      "sha256": "1a51bc7d03dd6c8dd8824728ae84f295c4edbe6ae806e690a911eb810ddaba4e",
+      "shard": "H1_S0"
+    },
+    {
+      "n": 771,
+      "seconds": {
+        "fisher": 4.181734435260296,
+        "slices": 1.9966147877275944,
+        "total": 6.17834922298789
+      },
+      "sha256": "6fac6e962b2db92c8a166f63551ab8a1164b742b617e5f253a0f8e4ba20fae90",
+      "shard": "H1_S1"
+    },
+    {
+      "n": 834,
+      "seconds": {
+        "fisher": 4.629130270332098,
+        "slices": 2.094064526259899,
+        "total": 6.723194796591997
+      },
+      "sha256": "2901df4622e718405ab26f0686c260601560e574fc32ede1935760bb9c79f74f",
+      "shard": "H1_S2"
+    },
+    {
+      "n": 834,
+      "seconds": {
+        "fisher": 4.65496338903904,
+        "slices": 1.9896344617009163,
+        "total": 6.644597850739956
+      },
+      "sha256": "c3d05b48cc52082a16372746a5819a9a45f9cd15449063712471a64aa0d169f8",
+      "shard": "H1_S3"
+    },
+    {
+      "n": 867,
+      "seconds": {
+        "fisher": 4.796526871621609,
+        "slices": 2.1494833417236805,
+        "total": 6.946010213345289
+      },
+      "sha256": "bd7c1f77ba5d0e5472535a029dd432315b97177c1e9553c3bf68abed69cc5749",
+      "shard": "H2_S0"
+    },
+    {
+      "n": 866,
+      "seconds": {
+        "fisher": 4.9048390462994576,
+        "slices": 1.7458728216588497,
+        "total": 6.650711867958307
+      },
+      "sha256": "53dc63d773b75836f16ea0f1cf5be08d7bb37bccf68487a9359995ab6c6a815e",
+      "shard": "H2_S1"
+    },
+    {
+      "n": 866,
+      "seconds": {
+        "fisher": 4.72857603803277,
+        "slices": 1.729713335633278,
+        "total": 6.458289373666048
+      },
+      "sha256": "c29e1a4b7e1a0a194058d542408d186988fba5aa93b10f4b43d6ff7d4e209aaf",
+      "shard": "H2_S2"
+    },
+    {
+      "n": 889,
+      "seconds": {
+        "fisher": 4.995008487254381,
+        "slices": 2.117923714220524,
+        "total": 7.112932201474905
+      },
+      "sha256": "1d98aebacf158111f79c10a1684d10bee107c7d4a41d8fbb96f427ca3c56c280",
+      "shard": "H2_S3"
+    },
+    {
+      "n": 797,
+      "seconds": {
+        "fisher": 4.388489294797182,
+        "slices": 1.864046636968851,
+        "total": 6.252535931766033
+      },
+      "sha256": "e3daa530c810bb575f5f0ebbbec191a9d4e36a6425e443a12260162c914c75af",
+      "shard": "H3_S0"
+    },
+    {
+      "n": 797,
+      "seconds": {
+        "fisher": 4.379435312002897,
+        "slices": 1.5926089845597744,
+        "total": 5.972044296562672
+      },
+      "sha256": "316ab9766426300ede9d8aac8402dd9ec47fe5cb585779102f17c4be322a9836",
+      "shard": "H3_S1"
+    },
+    {
+      "n": 933,
+      "seconds": {
+        "fisher": 5.180355850607157,
+        "slices": 2.1175550147891045,
+        "total": 7.297910865396261
+      },
+      "sha256": "3c1da11183e6db63dced211a37d0489e04bc3cac9db43f9f2009056f8440aaad",
+      "shard": "H4_S0"
+    },
+    {
+      "n": 933,
+      "seconds": {
+        "fisher": 5.34282897785306,
+        "slices": 1.8419365584850311,
+        "total": 7.184765536338091
+      },
+      "sha256": "e71c9b38093f2cf9d3e1bf793b05e3bde07f7023c26abff2ffac45a54f87ac3a",
+      "shard": "H4_S1"
+    },
+    {
+      "n": 979,
+      "seconds": {
+        "fisher": 5.511122595518827,
+        "slices": 2.6360207945108414,
+        "total": 8.147143390029669
+      },
+      "sha256": "d4e7f3fc87d8165980268fc3b191adf6b3694569189ab613838fa2ebdb25b978",
+      "shard": "H4_S2"
+    },
+    {
+      "n": 978,
+      "seconds": {
+        "fisher": 5.3157335594296455,
+        "slices": 2.349464237689972,
+        "total": 7.6651977971196175
+      },
+      "sha256": "c92408cbfd0462949015b0702e0153fa1bd3de092781cfc732cd7425fd30ae66",
+      "shard": "H4_S3"
+    },
+    {
+      "n": 978,
+      "seconds": {
+        "fisher": 5.3586131781339645,
+        "slices": 2.1526388451457024,
+        "total": 7.511252023279667
+      },
+      "sha256": "554a225cba716471474c4d3606a9e80dde99119df705564c23d3d5063b059f90",
+      "shard": "H4_S4"
+    },
+    {
+      "n": 959,
+      "seconds": {
+        "fisher": 5.285495348274708,
+        "slices": 2.162536583840847,
+        "total": 7.448031932115555
+      },
+      "sha256": "79249823e7a0a5b73a299da61446960e02a90c56921d61e39fa7a60c7a40ebed",
+      "shard": "H5_S0"
+    },
+    {
+      "n": 961,
+      "seconds": {
+        "fisher": 5.331875413656235,
+        "slices": 1.9214615412056446,
+        "total": 7.253336954861879
+      },
+      "sha256": "4c5c94799f7dd4931cb1e50c7d74a7b2e1d7a57e77b5225d65de8dc42b580d8d",
+      "shard": "H5_S1"
+    },
+    {
+      "n": 999,
+      "seconds": {
+        "fisher": 5.556157700717449,
+        "slices": 2.1134625896811485,
+        "total": 7.669620290398598
+      },
+      "sha256": "203581bc2ead9b181312b8b2443b7790fcb91e75c20f051d1329b396229801db",
+      "shard": "H5_S2"
+    },
+    {
+      "n": 999,
+      "seconds": {
+        "fisher": 5.67563671246171,
+        "slices": 2.094098348170519,
+        "total": 7.769735060632229
+      },
+      "sha256": "5ff1ce48cec623379fab74919afd77738da9bc07a8a3fc25585aac495768bc1b",
+      "shard": "H5_S3"
+    }
+  ],
+  "theta0_tensor_sha256": "a9c176a98360022ef65f82bacaee00e78908b55abe904b14b480c59cc65d466b"
+}

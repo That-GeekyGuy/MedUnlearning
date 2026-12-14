@@ -1,0 +1,49 @@
+{
+  "candidate_pairs": 11794,
+  "cross_patient_exact_duplicate_glue_pairs": 0,
+  "exact_duplicate_groups": 433,
+  "exact_duplicate_images_dropped": 433,
+  "files": {
+    "fingerprints.csv": "f59d82395a2db5ae40c052b02b95fde5b9485a4d738d5fbda5eba59034741fbf",
+    "pairs.csv": "1ccaafe602443b6bd455e68b595c8c0f6eb153bbd1d73f981a851ae6e46060e2",
+    "units.csv": "7e92f40e3438089e7018b4918b55a8bad7d34338e47ccd9cfe9d20d71e29a2f2"
+  },
+  "glued_units": 0,
+  "images_needing_ncc_pixels": 3000,
+  "linked_pairs": 0,
+  "n_kept": 32693,
+  "n_patients": 2056,
+  "n_raw": 33126,
+  "n_units": 2056,
+  "patients_in_glued_units": 0,
+  "provenance": {
+    "claims": [
+      "B1"
+    ],
+    "command": "python -m mu.cli fingerprint --config configs/foundations.yaml",
+    "commit": "8aef2d5d930af4d44f4700a52c2aa7571ef75f66",
+    "config_sha256": "93271abc2b697a5cc4b0b638506123734ee1f760c77a4213e868e531e74d47a9",
+    "data_sha256": "a1c7c97c59e5f49232dfe3b6f6817efaaee5dbf9bcb4ce584c1889e641be5c4e",
+    "ended_utc": "2026-12-13T14:55:05.891525+00:00",
+    "hardware": {
+      "gpu": [
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "machine": "x86_64",
+      "mig_profile": "3g.40gb",
+      "platform": "Linux-5.15.0-1053-nvidia-x86_64-with-glibc2.39",
+      "python": "3.12.3"
+    },
+    "libraries": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130"
+    },
+    "seeds": [],
+    "started_utc": "2026-12-13T14:55:05.725066+00:00",
+    "threads": 1
+  },
+  "seconds": {
+    "fingerprint": 415.16573125869036,
+    "units": 67.00464453175664
+  }
+}

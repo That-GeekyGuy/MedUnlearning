@@ -1,0 +1,60 @@
+{
+  "metrics": {
+    "fisher": {
+      "auroc": 0.8155958796753554,
+      "pr_auc": 0.10454158027887128,
+      "seconds": 0.02242891862988472,
+      "sens_at_spec95": 0.35344827586206895
+    },
+    "ties": {
+      "auroc": 0.8022555503070382,
+      "pr_auc": 0.09359500578788972,
+      "seconds": 0.028164684772491455,
+      "sens_at_spec95": 0.3103448275862069
+    },
+    "uniform": {
+      "auroc": 0.7990415789925709,
+      "pr_auc": 0.09685834904913466,
+      "seconds": 0.02260727807879448,
+      "sens_at_spec95": 0.28448275862068967
+    },
+    "weighted": {
+      "auroc": 0.7988711512861254,
+      "pr_auc": 0.09701428489884022,
+      "seconds": 0.017785508185625076,
+      "sens_at_spec95": 0.28448275862068967
+    }
+  },
+  "n_test": 6540,
+  "n_test_malignant": 116,
+  "n_test_patients": 547,
+  "provenance": {
+    "claims": [
+      "B1"
+    ],
+    "command": "python -m mu.cli evaluate --seed 2 --mode iid --config configs/foundations.yaml",
+    "commit": "8aef2d5d930af4d44f4700a52c2aa7571ef75f66",
+    "config_sha256": "93271abc2b697a5cc4b0b638506123734ee1f760c77a4213e868e531e74d47a9",
+    "data_sha256": "a7071d3c1f6f3a13e3996e5805da831e81946ac5b4ccd1b7994ca6fe83bf49aa",
+    "ended_utc": "2026-12-13T16:12:08.425275+00:00",
+    "hardware": {
+      "gpu": [
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "machine": "x86_64",
+      "mig_profile": "3g.40gb",
+      "platform": "Linux-5.15.0-1053-nvidia-x86_64-with-glibc2.39",
+      "python": "3.12.3"
+    },
+    "libraries": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130"
+    },
+    "seeds": [
+      2
+    ],
+    "started_utc": "2026-12-13T16:12:08.256558+00:00",
+    "threads": 1
+  },
+  "scores_tensor_sha256": "53dec0a7ae4118105e80f0fd5e8ff2e09be9f97b7c83c94042e1816fd61fd5ee"
+}

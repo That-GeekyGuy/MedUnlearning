@@ -1,0 +1,1088 @@
+{
+  "patients": [
+    "IP_4409916",
+    "IP_9056338",
+    "IP_1109756",
+    "IP_5064161",
+    "IP_3448782",
+    "IP_8039381",
+    "IP_9748593",
+    "IP_6888021",
+    "IP_3358218",
+    "IP_9013996",
+    "IP_4667127",
+    "IP_0656529",
+    "IP_3091321",
+    "IP_9362467",
+    "IP_7335423",
+    "IP_6676823",
+    "IP_1355796",
+    "IP_8791190",
+    "IP_4821632",
+    "IP_8273979"
+  ],
+  "provenance": {
+    "claims": [
+      "S1",
+      "C1",
+      "B1"
+    ],
+    "command": "python -m mu.cli revoke --seed 0 --mode iid --config configs/foundations.yaml",
+    "commit": "8aef2d5d930af4d44f4700a52c2aa7571ef75f66",
+    "config_sha256": "93271abc2b697a5cc4b0b638506123734ee1f760c77a4213e868e531e74d47a9",
+    "data_sha256": "c9e4da5450a3365a580ba46ad9785bdc7c525c556b853327a27e42e2a71b5320",
+    "ended_utc": "2026-12-13T15:13:10.625452+00:00",
+    "hardware": {
+      "gpu": [
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "machine": "x86_64",
+      "mig_profile": "3g.40gb",
+      "platform": "Linux-5.15.0-1053-nvidia-x86_64-with-glibc2.39",
+      "python": "3.12.3"
+    },
+    "libraries": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130"
+    },
+    "seeds": [
+      0
+    ],
+    "started_utc": "2026-12-13T15:13:10.550074+00:00",
+    "threads": 1
+  },
+  "summary": {
+    "median_fraction_retrained": 0.5896860986547086,
+    "median_withdrawal_seconds": 10.070832250639796,
+    "n": 20,
+    "per_merge": {
+      "fisher": {
+        "equal": 20,
+        "max_abs_auroc_diff": 0.0,
+        "max_l2": 0.0,
+        "min_agreement": 1.0
+      },
+      "ties": {
+        "equal": 20,
+        "max_abs_auroc_diff": 0.0,
+        "max_l2": 0.0,
+        "min_agreement": 1.0
+      },
+      "uniform": {
+        "equal": 20,
+        "max_abs_auroc_diff": 0.0,
+        "max_l2": 0.0,
+        "min_agreement": 1.0
+      },
+      "weighted": {
+        "equal": 20,
+        "max_abs_auroc_diff": 0.0,
+        "max_l2": 0.0,
+        "min_agreement": 1.0
+      }
+    },
+    "shard_sha256_equal": 20
+  },
+  "withdrawals": [
+    {
+      "cheap_sha256": "9f308d924752cf24b8040635d8e2f3405a58e2f40d3071a70f4c529fa7af6fdd",
+      "fraction_retrained": 0.1440588853838065,
+      "gold_sha256": "9f308d924752cf24b8040635d8e2f3405a58e2f40d3071a70f4c529fa7af6fdd",
+      "images_withdrawn": 52,
+      "index": 0,
+      "k": 4,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_4409916",
+      "seconds": {
+        "cheap_total": 8.160810247063637,
+        "fisher_cheap": 5.463766701519489,
+        "fisher_gold": 4.807614594697952,
+        "gold_total": 6.845871575176716,
+        "remerge": {
+          "fisher": 0.03873870521783829,
+          "ties": 3.9643929675221443,
+          "uniform": 0.011316865682601929,
+          "weighted": 0.011233147233724594
+        },
+        "withdrawal": 12.186491932719946
+      },
+      "shard": "H2_S2",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "6ac4def061d4d5d19217bd079ccf54916c67fb423f19f1485a9e4e87b3449b10",
+      "fraction_retrained": 0.37681159420289856,
+      "gold_sha256": "6ac4def061d4d5d19217bd079ccf54916c67fb423f19f1485a9e4e87b3449b10",
+      "images_withdrawn": 17,
+      "index": 1,
+      "k": 3,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_9056338",
+      "seconds": {
+        "cheap_total": 6.031019426882267,
+        "fisher_cheap": 5.092973995953798,
+        "fisher_gold": 5.160369414836168,
+        "gold_total": 7.3275125958025455,
+        "remerge": {
+          "fisher": 0.039138566702604294,
+          "ties": 3.7999735474586487,
+          "uniform": 0.011971239000558853,
+          "weighted": 0.011491000652313232
+        },
+        "withdrawal": 9.893593780696392
+      },
+      "shard": "H1_S2",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "bd38ad5b5f90392e552aff1068a3739e7dd9ed377231c3d9bea57716064e1ed2",
+      "fraction_retrained": 0.5509164969450102,
+      "gold_sha256": "bd38ad5b5f90392e552aff1068a3739e7dd9ed377231c3d9bea57716064e1ed2",
+      "images_withdrawn": 27,
+      "index": 2,
+      "k": 2,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_1109756",
+      "seconds": {
+        "cheap_total": 6.6326708644628525,
+        "fisher_cheap": 5.042039435356855,
+        "fisher_gold": 5.214570969343185,
+        "gold_total": 7.377576105296612,
+        "remerge": {
+          "fisher": 0.03727676719427109,
+          "ties": 3.8574447482824326,
+          "uniform": 0.011736977845430374,
+          "weighted": 0.01249002292752266
+        },
+        "withdrawal": 10.55161938071251
+      },
+      "shard": "H0_S1",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "4b4e06216623364b5b9aa3e986103511aab14bfb89afadbc0c0fc8f39d6807de",
+      "fraction_retrained": 0.3830227743271222,
+      "gold_sha256": "4b4e06216623364b5b9aa3e986103511aab14bfb89afadbc0c0fc8f39d6807de",
+      "images_withdrawn": 13,
+      "index": 3,
+      "k": 3,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_5064161",
+      "seconds": {
+        "cheap_total": 5.970560509711504,
+        "fisher_cheap": 5.025146279484034,
+        "fisher_gold": 5.026634465903044,
+        "gold_total": 7.258761215955019,
+        "remerge": {
+          "fisher": 0.034270286560058594,
+          "ties": 3.847967389971018,
+          "uniform": 0.010359976440668106,
+          "weighted": 0.009160235524177551
+        },
+        "withdrawal": 9.872318398207426
+      },
+      "shard": "H1_S1",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "15af8e6911f1accaa2a073ebcf871470481d2a2c283ab8f357ff06a75c2ad269",
+      "fraction_retrained": 0.7898706896551724,
+      "gold_sha256": "15af8e6911f1accaa2a073ebcf871470481d2a2c283ab8f357ff06a75c2ad269",
+      "images_withdrawn": 9,
+      "index": 4,
+      "k": 1,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_3448782",
+      "seconds": {
+        "cheap_total": 6.764406219124794,
+        "fisher_cheap": 4.948433201760054,
+        "fisher_gold": 5.024794586002827,
+        "gold_total": 6.739505272358656,
+        "remerge": {
+          "fisher": 0.0323689803481102,
+          "ties": 3.6475545056164265,
+          "uniform": 0.010906189680099487,
+          "weighted": 0.00947597622871399
+        },
+        "withdrawal": 10.464711870998144
+      },
+      "shard": "H4_S2",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "12bf41bf197d476d0557546557b096bb83fda5092b9702c465375c578898dd2c",
+      "fraction_retrained": 0.5702564102564103,
+      "gold_sha256": "12bf41bf197d476d0557546557b096bb83fda5092b9702c465375c578898dd2c",
+      "images_withdrawn": 26,
+      "index": 5,
+      "k": 2,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_8039381",
+      "seconds": {
+        "cheap_total": 6.618864614516497,
+        "fisher_cheap": 5.293898854404688,
+        "fisher_gold": 4.986622951924801,
+        "gold_total": 7.557505503296852,
+        "remerge": {
+          "fisher": 0.03719566762447357,
+          "ties": 3.6423170417547226,
+          "uniform": 0.009707879275083542,
+          "weighted": 0.00968695804476738
+        },
+        "withdrawal": 10.317772161215544
+      },
+      "shard": "H5_S0",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "79fc3c26b5ee91d26b3ab4ab5eb5be985b323fdd4fa0eb55b89275e2f85fd764",
+      "fraction_retrained": 0.3741935483870968,
+      "gold_sha256": "79fc3c26b5ee91d26b3ab4ab5eb5be985b323fdd4fa0eb55b89275e2f85fd764",
+      "images_withdrawn": 24,
+      "index": 6,
+      "k": 3,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_9748593",
+      "seconds": {
+        "cheap_total": 5.821642372757196,
+        "fisher_cheap": 4.880441054701805,
+        "fisher_gold": 4.783908825367689,
+        "gold_total": 6.748388230800629,
+        "remerge": {
+          "fisher": 0.0343315415084362,
+          "ties": 3.708057913929224,
+          "uniform": 0.012388039380311966,
+          "weighted": 0.011682335287332535
+        },
+        "withdrawal": 9.588102202862501
+      },
+      "shard": "H4_S1",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "4930d02eb78f86c8845f75dd852ffc2581b2624ca0884c0d64a5fc9c7369150e",
+      "fraction_retrained": 0.1961206896551724,
+      "gold_sha256": "4930d02eb78f86c8845f75dd852ffc2581b2624ca0884c0d64a5fc9c7369150e",
+      "images_withdrawn": 3,
+      "index": 7,
+      "k": 4,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_6888021",
+      "seconds": {
+        "cheap_total": 5.609563287347555,
+        "fisher_cheap": 4.985993467271328,
+        "fisher_gold": 4.933320891112089,
+        "gold_total": 6.702747881412506,
+        "remerge": {
+          "fisher": 0.03493713214993477,
+          "ties": 3.6728117428719997,
+          "uniform": 0.011474177241325378,
+          "weighted": 0.010666228830814362
+        },
+        "withdrawal": 9.33945256844163
+      },
+      "shard": "H4_S2",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "a827a1c542b09541e8d2562e5249f30f35df1a54e2597d81edd8c789caeebf35",
+      "fraction_retrained": 0.562111801242236,
+      "gold_sha256": "a827a1c542b09541e8d2562e5249f30f35df1a54e2597d81edd8c789caeebf35",
+      "images_withdrawn": 45,
+      "index": 8,
+      "k": 2,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_3358218",
+      "seconds": {
+        "cheap_total": 6.570117890834808,
+        "fisher_cheap": 5.057222291827202,
+        "fisher_gold": 4.952609252184629,
+        "gold_total": 7.011908672749996,
+        "remerge": {
+          "fisher": 0.0354786291718483,
+          "ties": 3.6573472060263157,
+          "uniform": 0.012046784162521362,
+          "weighted": 0.013432849198579788
+        },
+        "withdrawal": 10.288423359394073
+      },
+      "shard": "H4_S3",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "aceba0b46c7564b7b802127cd82e73a00ebb349bd51ff45e2583038bb9ab6354",
+      "fraction_retrained": 0.7908902691511387,
+      "gold_sha256": "aceba0b46c7564b7b802127cd82e73a00ebb349bd51ff45e2583038bb9ab6354",
+      "images_withdrawn": 8,
+      "index": 9,
+      "k": 1,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_9013996",
+      "seconds": {
+        "cheap_total": 7.059753753244877,
+        "fisher_cheap": 5.168454185128212,
+        "fisher_gold": 5.106987256556749,
+        "gold_total": 7.0200344026088715,
+        "remerge": {
+          "fisher": 0.04057202860713005,
+          "ties": 3.7971975579857826,
+          "uniform": 0.011045224964618683,
+          "weighted": 0.009239904582500458
+        },
+        "withdrawal": 10.917808469384909
+      },
+      "shard": "H1_S3",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "ff88596a81eca5033703414f3bb632a11dd343bac42f36fcba5971b16d1162cf",
+      "fraction_retrained": 0.9866518353726362,
+      "gold_sha256": "ff88596a81eca5033703414f3bb632a11dd343bac42f36fcba5971b16d1162cf",
+      "images_withdrawn": 12,
+      "index": 10,
+      "k": 0,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_4667127",
+      "seconds": {
+        "cheap_total": 6.615896552801132,
+        "fisher_cheap": 4.602752182632685,
+        "fisher_gold": 4.749099988490343,
+        "gold_total": 6.420059535652399,
+        "remerge": {
+          "fisher": 0.03621205687522888,
+          "ties": 3.6377775631844997,
+          "uniform": 0.011436354368925095,
+          "weighted": 0.01092730462551117
+        },
+        "withdrawal": 10.312249831855297
+      },
+      "shard": "H5_S3",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "c7a423e010e95d0bf6c7694e0ec1c2b87e635d20642e0441718efa282910e656",
+      "fraction_retrained": 0.8798735511064278,
+      "gold_sha256": "c7a423e010e95d0bf6c7694e0ec1c2b87e635d20642e0441718efa282910e656",
+      "images_withdrawn": 114,
+      "index": 11,
+      "k": 0,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_0656529",
+      "seconds": {
+        "cheap_total": 6.196583826094866,
+        "fisher_cheap": 4.369962014257908,
+        "fisher_gold": 4.330358702689409,
+        "gold_total": 5.972316227853298,
+        "remerge": {
+          "fisher": 0.03748801723122597,
+          "ties": 3.6511795707046986,
+          "uniform": 0.011060886085033417,
+          "weighted": 0.011743947863578796
+        },
+        "withdrawal": 9.908056247979403
+      },
+      "shard": "H2_S1",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "86bb54a8331dd391776983d28693d242bde43f113b312126f6f572326ae27ad0",
+      "fraction_retrained": 0.7795698924731183,
+      "gold_sha256": "86bb54a8331dd391776983d28693d242bde43f113b312126f6f572326ae27ad0",
+      "images_withdrawn": 20,
+      "index": 12,
+      "k": 1,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_3091321",
+      "seconds": {
+        "cheap_total": 6.375533893704414,
+        "fisher_cheap": 4.758075784891844,
+        "fisher_gold": 5.146257687360048,
+        "gold_total": 6.897649798542261,
+        "remerge": {
+          "fisher": 0.0364801250398159,
+          "ties": 3.7872481495141983,
+          "uniform": 0.010871518403291702,
+          "weighted": 0.009962435811758041
+        },
+        "withdrawal": 10.220096122473478
+      },
+      "shard": "H4_S1",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "053e3f96297477adb89191e06f04ead8ea4642bb1591df91096c2450d189defc",
+      "fraction_retrained": 0.5951056729699666,
+      "gold_sha256": "053e3f96297477adb89191e06f04ead8ea4642bb1591df91096c2450d189defc",
+      "images_withdrawn": 3,
+      "index": 13,
+      "k": 2,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_9362467",
+      "seconds": {
+        "cheap_total": 5.984704092144966,
+        "fisher_cheap": 4.8671991266310215,
+        "fisher_gold": 4.953822337090969,
+        "gold_total": 6.920997001230717,
+        "remerge": {
+          "fisher": 0.03745247423648834,
+          "ties": 3.7868988178670406,
+          "uniform": 0.012911051511764526,
+          "weighted": 0.010694049298763275
+        },
+        "withdrawal": 9.832660485059023
+      },
+      "shard": "H5_S3",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "e0384371725820b18ecf7f7df2ccab7b424686c81b74ec3ab5929c0e18016165",
+      "fraction_retrained": 0.7826552462526767,
+      "gold_sha256": "e0384371725820b18ecf7f7df2ccab7b424686c81b74ec3ab5929c0e18016165",
+      "images_withdrawn": 15,
+      "index": 14,
+      "k": 1,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_7335423",
+      "seconds": {
+        "cheap_total": 6.88618927821517,
+        "fisher_cheap": 4.865508046001196,
+        "fisher_gold": 4.87148879095912,
+        "gold_total": 6.657019793987274,
+        "remerge": {
+          "fisher": 0.04379202425479889,
+          "ties": 3.7670719400048256,
+          "uniform": 0.010911010205745697,
+          "weighted": 0.009922653436660767
+        },
+        "withdrawal": 10.7178869061172
+      },
+      "shard": "H3_S3",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "22b5940884a5accde741d254df59ee7ceb9b64690a595d81bbff1986f3dbd7b7",
+      "fraction_retrained": 0.9786995515695067,
+      "gold_sha256": "22b5940884a5accde741d254df59ee7ceb9b64690a595d81bbff1986f3dbd7b7",
+      "images_withdrawn": 19,
+      "index": 15,
+      "k": 0,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_6676823",
+      "seconds": {
+        "cheap_total": 6.500333424657583,
+        "fisher_cheap": 4.627692602574825,
+        "fisher_gold": 4.643871456384659,
+        "gold_total": 6.357689365744591,
+        "remerge": {
+          "fisher": 0.028179042041301727,
+          "ties": 3.6707072854042053,
+          "uniform": 0.011716287583112717,
+          "weighted": 0.00965442880988121
+        },
+        "withdrawal": 10.220590468496084
+      },
+      "shard": "H1_S0",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "1c3967fbdc7c982efbda2ddde25302f6a74b46fca8cacc5ffbf980c755afdace",
+      "fraction_retrained": 0.5863228699551569,
+      "gold_sha256": "1c3967fbdc7c982efbda2ddde25302f6a74b46fca8cacc5ffbf980c755afdace",
+      "images_withdrawn": 13,
+      "index": 16,
+      "k": 2,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_1355796",
+      "seconds": {
+        "cheap_total": 5.978163760155439,
+        "fisher_cheap": 4.715358663350344,
+        "fisher_gold": 4.776965584605932,
+        "gold_total": 6.51718582585454,
+        "remerge": {
+          "fisher": 0.03253411501646042,
+          "ties": 3.854357033967972,
+          "uniform": 0.009810056537389755,
+          "weighted": 0.009157583117485046
+        },
+        "withdrawal": 9.884022548794746
+      },
+      "shard": "H1_S0",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "f93c44be40abfe9e8ba4ef36a1d5e9409406456d0fd1f35ee8efcfdb4e301d52",
+      "fraction_retrained": 0.7952586206896551,
+      "gold_sha256": "f93c44be40abfe9e8ba4ef36a1d5e9409406456d0fd1f35ee8efcfdb4e301d52",
+      "images_withdrawn": 4,
+      "index": 17,
+      "k": 1,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_8791190",
+      "seconds": {
+        "cheap_total": 6.325882721692324,
+        "fisher_cheap": 4.892523348331451,
+        "fisher_gold": 4.4351603500545025,
+        "gold_total": 6.194623455405235,
+        "remerge": {
+          "fisher": 0.028447680175304413,
+          "ties": 3.548685420304537,
+          "uniform": 0.009498562663793564,
+          "weighted": 0.009053993970155716
+        },
+        "withdrawal": 9.921568378806114
+      },
+      "shard": "H4_S2",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "6228a2ab0a48c7fd98b73004b6a3d1632c2ca7234eee5cd2272c05d37125caa2",
+      "fraction_retrained": 0.5394871794871795,
+      "gold_sha256": "6228a2ab0a48c7fd98b73004b6a3d1632c2ca7234eee5cd2272c05d37125caa2",
+      "images_withdrawn": 52,
+      "index": 18,
+      "k": 2,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_4821632",
+      "seconds": {
+        "cheap_total": 5.599650163203478,
+        "fisher_cheap": 4.454285942018032,
+        "fisher_gold": 4.412630382925272,
+        "gold_total": 6.393382079899311,
+        "remerge": {
+          "fisher": 0.02472589537501335,
+          "ties": 3.52993194013834,
+          "uniform": 0.009190056473016739,
+          "weighted": 0.009963899850845337
+        },
+        "withdrawal": 9.173461955040693
+      },
+      "shard": "H5_S1",
+      "shard_sha256_equal": true
+    },
+    {
+      "cheap_sha256": "f59ee6a0dd9791de1600d54783f7c92a38eaaa0222688b00cb7d01cd65d83f18",
+      "fraction_retrained": 0.5930493273542601,
+      "gold_sha256": "f59ee6a0dd9791de1600d54783f7c92a38eaaa0222688b00cb7d01cd65d83f18",
+      "images_withdrawn": 7,
+      "index": 19,
+      "k": 2,
+      "merges": {
+        "fisher": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "ties": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "uniform": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        },
+        "weighted": {
+          "agreement": 1.0,
+          "auroc_diff": 0.0,
+          "equal": true,
+          "l2": 0.0
+        }
+      },
+      "patient": "IP_8273979",
+      "seconds": {
+        "cheap_total": 5.671846114099026,
+        "fisher_cheap": 4.549195431172848,
+        "fisher_gold": 4.475648522377014,
+        "gold_total": 6.111678164452314,
+        "remerge": {
+          "fisher": 0.034106552600860596,
+          "ties": 3.548672515898943,
+          "uniform": 0.012686602771282196,
+          "weighted": 0.01149146631360054
+        },
+        "withdrawal": 9.278803251683712
+      },
+      "shard": "H1_S0",
+      "shard_sha256_equal": true
+    }
+  ]
+}

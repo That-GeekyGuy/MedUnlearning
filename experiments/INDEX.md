@@ -5,7 +5,7 @@ Every candidate change to recipe A, run or parked (design section 7). Status val
 
 | id | candidate | one variable changed | gain named before the run | status | report |
 |---|---|---|---|---|---|
-| 001 | certified convex head (recipe B) | last block + head trained by SGD -> per-shard L2 logistic regression on frozen features | withdrawal wall-clock seconds and certificate availability | running | `001-convex-head/REPORT.md` |
+| 001 | certified convex head (recipe B) | last block + head trained by SGD -> per-shard L2 logistic regression on frozen features | withdrawal wall-clock seconds and certificate availability | kept (AUROC no worse in 8 / 8 mode x merge comparisons; median withdrawal 0.72 s vs 10.29 s; 120 / 120 withdrawals certified) | `001-convex-head/REPORT.md` |
 
 ## Parked ideas (from the probes; not run)
 

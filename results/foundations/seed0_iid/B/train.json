@@ -1,0 +1,259 @@
+{
+  "lam": 0.01,
+  "partition_sha256": "dbbc577e856537a10e2b44ecd664e5af4d37e6e481c11a03e09adebe68bed341",
+  "provenance": {
+    "claims": [
+      "B1"
+    ],
+    "command": "python -m mu.cli train --seed 0 --mode iid --config configs/foundations.yaml",
+    "commit": "8aef2d5d930af4d44f4700a52c2aa7571ef75f66",
+    "config_sha256": "93271abc2b697a5cc4b0b638506123734ee1f760c77a4213e868e531e74d47a9",
+    "data_sha256": "a7071d3c1f6f3a13e3996e5805da831e81946ac5b4ccd1b7994ca6fe83bf49aa",
+    "ended_utc": "2026-12-13T14:59:56.035252+00:00",
+    "hardware": {
+      "gpu": [
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "machine": "x86_64",
+      "mig_profile": "3g.40gb",
+      "platform": "Linux-5.15.0-1053-nvidia-x86_64-with-glibc2.39",
+      "python": "3.12.3"
+    },
+    "libraries": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130"
+    },
+    "seeds": [
+      0
+    ],
+    "started_utc": "2026-12-13T14:59:55.892966+00:00",
+    "threads": 1
+  },
+  "seconds": {
+    "select_lambda_total": 68.1874360255897
+  },
+  "shards": [
+    {
+      "certificate": {
+        "bound": 1.6770063464405595e-10,
+        "grad_norm": 1.6770063464405595e-12
+      },
+      "n": 982,
+      "sha256": "e5a11bfb44877ef546cd21af5ac304383da86c4778b52e71c3c3b854c47545d7",
+      "shard": "H0_S0"
+    },
+    {
+      "certificate": {
+        "bound": 3.65123466534353e-13,
+        "grad_norm": 3.65123466534353e-15
+      },
+      "n": 982,
+      "sha256": "9b523fa2da2d0843903ba3079ffaf39ac2534664aea8f89153a46fea62c03bec",
+      "shard": "H0_S1"
+    },
+    {
+      "certificate": {
+        "bound": 3.6282554238535564e-14,
+        "grad_norm": 3.628255423853556e-16
+      },
+      "n": 984,
+      "sha256": "82ee0c7db560b01e2eb0f83dfd199451f30a52e938d7a31b8420ad4b3638bd00",
+      "shard": "H0_S2"
+    },
+    {
+      "certificate": {
+        "bound": 7.901915409358657e-09,
+        "grad_norm": 7.901915409358657e-11
+      },
+      "n": 911,
+      "sha256": "19b7a4f09df24674a7338a76568cc5400d577e69670c0e661c3e1fcad3eac172",
+      "shard": "H0_S3"
+    },
+    {
+      "certificate": {
+        "bound": 4.508826230383472e-11,
+        "grad_norm": 4.508826230383472e-13
+      },
+      "n": 892,
+      "sha256": "7f94c0e0255aeeb91d9310f7bad1e41b3ae6ae4f480d72117a8f8e55274fb4b8",
+      "shard": "H1_S0"
+    },
+    {
+      "certificate": {
+        "bound": 3.509984120474607e-14,
+        "grad_norm": 3.5099841204746075e-16
+      },
+      "n": 966,
+      "sha256": "43b6e362ab92238462cb0e41a995de7b9871e2161ba1045ecf28f4ccbbc9ddd1",
+      "shard": "H1_S1"
+    },
+    {
+      "certificate": {
+        "bound": 3.0025424540038285e-11,
+        "grad_norm": 3.002542454003829e-13
+      },
+      "n": 966,
+      "sha256": "f5783f4d9c59160243ae9e3a3a1df490900c303b090479fc65a17b7d0c7b1173",
+      "shard": "H1_S2"
+    },
+    {
+      "certificate": {
+        "bound": 1.517013713852914e-12,
+        "grad_norm": 1.517013713852914e-14
+      },
+      "n": 966,
+      "sha256": "2ef9757ffbfc4bb9829d0cb2f8cc895c42414e76b1536079b3885d19258e1210",
+      "shard": "H1_S3"
+    },
+    {
+      "certificate": {
+        "bound": 4.7039465236417924e-14,
+        "grad_norm": 4.703946523641792e-16
+      },
+      "n": 952,
+      "sha256": "705a74fd11f615d296d2368ae01fc0ed71aef0cf72f7c7488f95a8936346a6f8",
+      "shard": "H2_S0"
+    },
+    {
+      "certificate": {
+        "bound": 1.7093760293520777e-11,
+        "grad_norm": 1.7093760293520777e-13
+      },
+      "n": 949,
+      "sha256": "ca39e6d7cf597871a80dbad5f2c0656a2b9d61da725c060606f99c82efa148a8",
+      "shard": "H2_S1"
+    },
+    {
+      "certificate": {
+        "bound": 3.232258659922072e-09,
+        "grad_norm": 3.232258659922072e-11
+      },
+      "n": 951,
+      "sha256": "a85991972c767145a31207088a502c9fc8f74793508920fe415ed91172453ff8",
+      "shard": "H2_S2"
+    },
+    {
+      "certificate": {
+        "bound": 8.607052418165277e-09,
+        "grad_norm": 8.607052418165278e-11
+      },
+      "n": 951,
+      "sha256": "72a39c2b1eabd82e7571a2ea927a95f88fadba84dc2e99cf8e652fb7cdbd713c",
+      "shard": "H2_S3"
+    },
+    {
+      "certificate": {
+        "bound": 1.1551735976900365e-13,
+        "grad_norm": 1.1551735976900365e-15
+      },
+      "n": 934,
+      "sha256": "bc649b52fe2bcaa0ed054fcbc99ea15579e7df222f427732da9a615fd76c4da5",
+      "shard": "H3_S0"
+    },
+    {
+      "certificate": {
+        "bound": 3.394196932363623e-14,
+        "grad_norm": 3.394196932363623e-16
+      },
+      "n": 972,
+      "sha256": "eee87d7a1d10eca16cee1037c110c8b560687877ebb62e9b4ff57b721b87d836",
+      "shard": "H3_S1"
+    },
+    {
+      "certificate": {
+        "bound": 4.77498370609268e-14,
+        "grad_norm": 4.77498370609268e-16
+      },
+      "n": 972,
+      "sha256": "4de481eac240a7357b96f4c0ce2df7959552d5b32fcddc0052ab4f32ae77a380",
+      "shard": "H3_S2"
+    },
+    {
+      "certificate": {
+        "bound": 2.945285967890206e-09,
+        "grad_norm": 2.945285967890206e-11
+      },
+      "n": 934,
+      "sha256": "431258967c4ebcb7eaa4b8430d63208cd124f0b4527305061b08dd36ce7bafd2",
+      "shard": "H3_S3"
+    },
+    {
+      "certificate": {
+        "bound": 2.924538214384823e-11,
+        "grad_norm": 2.924538214384823e-13
+      },
+      "n": 966,
+      "sha256": "d9c3d8257497ab0bf37c0bad999d43e5e453407e62742414a3d388eb614b641e",
+      "shard": "H4_S0"
+    },
+    {
+      "certificate": {
+        "bound": 3.841556380859051e-14,
+        "grad_norm": 3.841556380859051e-16
+      },
+      "n": 930,
+      "sha256": "86e5e5cda0f258ec1eccadae12d9ac3fa3af8bff6a1af46e81ef16744d93fd14",
+      "shard": "H4_S1"
+    },
+    {
+      "certificate": {
+        "bound": 7.822900560454152e-11,
+        "grad_norm": 7.822900560454152e-13
+      },
+      "n": 928,
+      "sha256": "5e7252a0745797b608e5ab6e6116b4e22ead9f449344f5ab2c259d3e71f89679",
+      "shard": "H4_S2"
+    },
+    {
+      "certificate": {
+        "bound": 4.047308389464898e-14,
+        "grad_norm": 4.0473083894648984e-16
+      },
+      "n": 966,
+      "sha256": "5d268a4986c21c2321ace82ef9a659f4cf55d00284ede1f963d82db98a14d677",
+      "shard": "H4_S3"
+    },
+    {
+      "certificate": {
+        "bound": 5.481385772618017e-10,
+        "grad_norm": 5.4813857726180174e-12
+      },
+      "n": 975,
+      "sha256": "5302d09c548091c1985b7746682b0b2e3340371a46934f8f7c895391f6447e9b",
+      "shard": "H5_S0"
+    },
+    {
+      "certificate": {
+        "bound": 8.208706495604516e-14,
+        "grad_norm": 8.208706495604516e-16
+      },
+      "n": 975,
+      "sha256": "d4d982aa84353a7b4bc71ed27a17454c34f6a131653bde6e3fe62ea87b6d870c",
+      "shard": "H5_S1"
+    },
+    {
+      "certificate": {
+        "bound": 1.7660840973737152e-10,
+        "grad_norm": 1.7660840973737153e-12
+      },
+      "n": 975,
+      "sha256": "d793d4616163e2f91010f6bab80fc7385f3c45aa911962b8e80ca9329145a407",
+      "shard": "H5_S2"
+    },
+    {
+      "certificate": {
+        "bound": 4.725067535736338e-13,
+        "grad_norm": 4.725067535736338e-15
+      },
+      "n": 899,
+      "sha256": "3b5a0d32a1f71aac18e5a31a41f3512e78964ce985a832d0451559071ea85c50",
+      "shard": "H5_S3"
+    }
+  ],
+  "val_auroc": {
+    "0.0001": 0.7866426381193178,
+    "0.001": 0.7889020388401743,
+    "0.01": 0.8004518801441712,
+    "0.1": 0.7912367529183927
+  }
+}

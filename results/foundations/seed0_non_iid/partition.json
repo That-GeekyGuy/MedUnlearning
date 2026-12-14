@@ -1,0 +1,115 @@
+{
+  "hospitals": {
+    "H0": {
+      "images": 2266,
+      "malignant": 44,
+      "shards": 3
+    },
+    "H1": {
+      "images": 1915,
+      "malignant": 48,
+      "shards": 2
+    },
+    "H2": {
+      "images": 4875,
+      "malignant": 73,
+      "shards": 5
+    },
+    "H3": {
+      "images": 6881,
+      "malignant": 76,
+      "shards": 7
+    },
+    "H4": {
+      "images": 2339,
+      "malignant": 58,
+      "shards": 3
+    },
+    "H5": {
+      "images": 4602,
+      "malignant": 108,
+      "shards": 5
+    }
+  },
+  "manifest_file_sha256": "65d1429eb67c98dc8136aba731f42a97e6fd3650b20fa1a431d27d30176e1056",
+  "n_shards": 25,
+  "non_iid_attempt": 0,
+  "overflow": 0,
+  "partition_sha256": "e2246464532a090c6e8adafccee5a6b0750ddd47cebf6f539b92aee2e5f6d192",
+  "path": "/workspace/v2/data/runs/foundations/seed0_non_iid/manifest.json",
+  "provenance": {
+    "claims": [
+      "B1"
+    ],
+    "command": "python -m mu.cli partition --config configs/foundations.yaml",
+    "commit": "8aef2d5d930af4d44f4700a52c2aa7571ef75f66",
+    "config_sha256": "93271abc2b697a5cc4b0b638506123734ee1f760c77a4213e868e531e74d47a9",
+    "data_sha256": "a1c7c97c59e5f49232dfe3b6f6817efaaee5dbf9bcb4ce584c1889e641be5c4e",
+    "ended_utc": "2026-12-13T14:55:28.508101+00:00",
+    "hardware": {
+      "gpu": [
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "machine": "x86_64",
+      "mig_profile": "3g.40gb",
+      "platform": "Linux-5.15.0-1053-nvidia-x86_64-with-glibc2.39",
+      "python": "3.12.3"
+    },
+    "libraries": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130"
+    },
+    "seeds": [
+      0
+    ],
+    "started_utc": "2026-12-13T14:55:28.361291+00:00",
+    "threads": 1
+  },
+  "shard_images": {
+    "H0_S0": 770,
+    "H0_S1": 748,
+    "H0_S2": 748,
+    "H1_S0": 959,
+    "H1_S1": 956,
+    "H2_S0": 961,
+    "H2_S1": 963,
+    "H2_S2": 994,
+    "H2_S3": 994,
+    "H2_S4": 963,
+    "H3_S0": 982,
+    "H3_S1": 981,
+    "H3_S2": 979,
+    "H3_S3": 979,
+    "H3_S4": 979,
+    "H3_S5": 979,
+    "H3_S6": 1002,
+    "H4_S0": 749,
+    "H4_S1": 795,
+    "H4_S2": 795,
+    "H5_S0": 908,
+    "H5_S1": 938,
+    "H5_S2": 938,
+    "H5_S3": 909,
+    "H5_S4": 909
+  },
+  "splits": {
+    "test": {
+      "images": 6552,
+      "malignant": 116,
+      "patients": 551,
+      "units": 551
+    },
+    "train_pool": {
+      "images": 22878,
+      "malignant": 407,
+      "patients": 1162,
+      "units": 1162
+    },
+    "val": {
+      "images": 3263,
+      "malignant": 58,
+      "patients": 343,
+      "units": 343
+    }
+  }
+}

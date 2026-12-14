@@ -10,13 +10,13 @@ Evidence and re-check command stay `-` until a run exists. Explainer pages per c
 
 | id | statement | status | evidence | re-check command |
 |---|---|---|---|---|
-| B1 | certified convex head: a convex classifier head with a certificate (recipe B) is kept only if it passes the acceptance rule against recipe A | not run | - | - |
+| B1 | certified convex head: a convex classifier head with a certificate (recipe B) is kept only if it passes the acceptance rule against recipe A | supported (kept: AUROC no worse in 8 / 8 mode x merge comparisons pooled over seeds 0-2; median withdrawal 0.72 s vs A's 10.29 s; 120 / 120 withdrawals certified) | `results/foundations/compare.json`, `experiments/001-convex-head/REPORT.md` | `tmux new -d -s found 'bash /workspace/v2/tools/run_foundations.sh'` on the server (after `tools/remote.sh sync`) |
 
 ## S: supported claims of the original paper (to re-establish)
 
 | id | statement | status | evidence | re-check command |
 |---|---|---|---|---|
-| S1 | Revocation reproduces the retrain-one-shard gold: bit-identical for the ties and uniform merges, float round-off for fisher and weighted, over every tested revocation | not run | - | - |
+| S1 | Revocation reproduces the retrain-one-shard gold: bit-identical for the ties and uniform merges, float round-off for fisher and weighted, over every tested revocation | supported (v2 is stronger: shard artifact and all four merges bit-identical in 120 / 120 single-patient withdrawals, one GPU hardware class) | `results/foundations/seed*_*/A/revoke.json` | `tmux new -d -s found 'bash /workspace/v2/tools/run_foundations.sh'` on the server (after `tools/remote.sh sync`) |
 | S2 | The fixed-partition gold is close to interchangeable with a re-derived (re-packed) partition for the patients tested | not run | - | - |
 | S3 | Shard training is bit-reproducible at 1 thread across several CPU types | not run | - | - |
 | S4 | On the six-hospital fleet every audit replay matched, the withdrawn model version became unusable and the next one usable | not run | - | - |
@@ -31,7 +31,7 @@ Evidence and re-check command stay `-` until a run exists. Explainer pages per c
 
 | id | statement | status | evidence | re-check command |
 |---|---|---|---|---|
-| C1 | Revocation is local: one shard is retrained and the closed-form re-merge is milliseconds; the saving comes from touching one shard, not from slice checkpointing | not run | - | - |
+| C1 | Revocation is local: one shard is retrained and the closed-form re-merge is milliseconds; the saving comes from touching one shard, not from slice checkpointing | supported (one shard per withdrawal; linear re-merge 10.7-36.7 ms median, TIES recompute 3.95 s; cheap path 6.32 s vs gold 6.70 s median, Fisher pass 4.87 s; cheap slower than gold in 31 / 120) | `results/foundations/seed*_*/A/revoke.json` | `tmux new -d -s found 'bash /workspace/v2/tools/run_foundations.sh'` on the server (after `tools/remote.sh sync`) |
 | C2 | Withdraw-to-deployable latency on the fleet is dominated by the withdraw step and the audit replay step | not run | - | - |
 | C3 | Besu costs the same gas as Anvil for most calls and adds seconds only to transaction-bound steps | not run | - | - |
 | C4 | A hospital stack fits an 8 GB VM | not run | - | - |
