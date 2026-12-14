@@ -73,7 +73,7 @@ resuming never mutates the stored one (loading AdamW state in place once changed
 
 ## M4.8 Fisher diagonal
 
-After slice 4, with the final weights, `model.eval()`, float32, no autocast, no augmentation, over every retained
+After slice 4, with the final weights, `model.eval()`, float32 parameters, cuDNN TF32 convolutions (PyTorch default), no autocast, no augmentation, over every retained
 image of the shard in ascending `image_name` order:
 `F = (1/n) * sum_j p_j (1 - p_j) * (dz_j / dtheta)^2`, where `z_j` is the logit of image `j`, `p_j = sigmoid(z_j)`,
 `theta` the trainable parameters, the square elementwise, per-example gradients (batch of one, or an exactly

@@ -236,3 +236,36 @@ def test_killed_revoke_rerun_gives_same_result(run, monkeypatch):
     assert main(args) == 0
     got = _strip(_load(root / "results_rk/seed0_iid/A/revoke.json"))
     assert got == _strip(_load(root / "results/seed0_iid/A/revoke.json"))
+
+
+def test_resume_skips_matching_files_and_refuses_other_config(run, tmp_path):
+    root, cfg = run
+    part = root / "results/seed0_iid/partition.json"
+    before = part.read_bytes()
+    assert main(["partition", "--config", str(cfg), "--seed", "0", "--mode", "iid"]) == 0  # same config: skipped
+    assert part.read_bytes() == before
+    other = json.loads(Path(cfg).read_text())
+    other["bootstrap"]["n"] = 51  # a different config over the same folders
+    cfg_other = tmp_path / "other.yaml"
+    cfg_other.write_text(json.dumps(other))
+    with pytest.raises(SystemExit, match="config_sha256"):
+        main(["partition", "--config", str(cfg_other), "--seed", "0", "--mode", "iid"])
+    assert part.read_bytes() == before
+
+
+def test_done_checks_commit_and_withdrawn_patient(run, tmp_path):
+    from mu.cli import Ctx
+    from mu.results import write_result
+    _, cfg = run
+    ctx = Ctx(cfg, [])
+    f = tmp_path / "00.json"
+    assert ctx.done(f) is False
+    write_result(f, {"patient": "IP_1"}, ctx.prov(["B1"], "d" * 64, [0]))
+    assert ctx.done(f, patient="IP_1") is True
+    with pytest.raises(SystemExit, match="patient"):
+        ctx.done(f, patient="IP_2")
+    stale = _load(f)
+    stale["provenance"]["commit"] = "0" * 40
+    f.write_text(json.dumps(stale))
+    with pytest.raises(SystemExit, match="commit"):
+        ctx.done(f, patient="IP_1")

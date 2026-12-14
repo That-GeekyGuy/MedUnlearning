@@ -31,14 +31,14 @@ from mu.hashing import tensor_sha256
 from mu.head import merge_heads, revoke_head, scores, select_lambda
 from mu.merge import apply_delta, full_state, merge, running_sum
 from mu.model import build_model, from_state
-from mu.provenance import collect
+from mu.provenance import _commit, collect
 from mu.results import write_result
 from mu.revoke import gold, remerge, revoke
 from mu.seeding import derive_seed
 from mu.train import train_shard
 
 STAGES = ("fetch-check", "fingerprint", "partition", "cache", "features", "train", "merge", "revoke", "evaluate",
-          "compare")
+          "compare", "pairs-summary")
 LINEAR = ("uniform", "weighted", "fisher")
 CLAIMS_A = ["B1"]
 CLAIMS_REVOKE_A = ["S1", "C1", "B1"]
@@ -54,6 +54,21 @@ class Ctx:
 
     def prov(self, claims, data_sha, seeds):
         return collect(claims, self.cfg, data_sha, seeds, self.command)
+
+    def done(self, path, patient=None):
+        """True when `path` exists and was written by this commit and config; stop with an error if it was not."""
+        path = Path(path)
+        if not path.exists():
+            return False
+        have = _load_json(path).get("provenance", {})
+        want = {"commit": _commit(), "config_sha256": hashlib.sha256(json.dumps(self.cfg, sort_keys=True).encode()).hexdigest()}
+        for k in ("commit", "config_sha256"):
+            if have.get(k) != want[k]:
+                raise SystemExit(f"{path}: written under {k} {have.get(k)}, this run has {want[k]}; "
+                                 "use fresh paths.results and paths.runs (or delete the stale files)")
+        if patient is not None and _load_json(path).get("patient") != patient:
+            raise SystemExit(f"{path}: holds patient {_load_json(path).get('patient')}, this run expects {patient}")
+        return True
 
     def need(self, stage, gb=None):
         """Review Focus 5: refuse to start writing unless the disk holds this stage's estimate plus the reserve."""
@@ -158,6 +173,7 @@ def _flat(trainable):
 def stage_fetch_check(ctx, a):
     """M1.2: labels csv equals its MANIFEST line; the JPEG folder holds exactly the csv's image names."""
     ctx.need("fetch-check")
+    prov = ctx.prov(["B1"], None, [])
     p = ctx.cfg["paths"]
     sha = _sha_file(p["labels"])
     want = ctx.manifest_line("gt_v2.csv")
@@ -170,7 +186,7 @@ def stage_fetch_check(ctx, a):
     write_result(ctx.res / "data" / "fetch_check.json",
                  {"labels_sha256": sha, "n_rows": len(df), "n_jpeg": len(stems),
                   "n_patients": int(df["patient_id"].nunique()), "n_malignant": int(df["target"].sum())},
-                 ctx.prov(["B1"], sha, []))
+                 {**prov, "data_sha256": sha})
 
 
 def _pixels_parallel(names, jpeg, workers):
@@ -184,9 +200,10 @@ def _pixels_parallel(names, jpeg, workers):
 def stage_fingerprint(ctx, a):
     """M1.4-M1.6 on the raw fingerprint frame (build_units: glue before dedup), with counts."""
     out = ctx.res / "data" / "units.json"
-    if out.exists():
+    if ctx.done(out):
         return
     ctx.need("fingerprint")
+    prov = ctx.prov(["B1"], ctx.manifest_line("gt_v2.csv"), [])
     d, p = ctx.cfg["data"], ctx.cfg["paths"]
     udir = ctx.runs / "units"
     labels = ctx.labels()
@@ -220,7 +237,24 @@ def stage_fingerprint(ctx, a):
         "files": {n: _sha_file(udir / n) for n in ("fingerprints.csv", "pairs.csv", "units.csv")},
         "seconds": {"fingerprint": t_fp, "units": t_units},
     }
-    write_result(out, payload, ctx.prov(["B1"], ctx.manifest_line("gt_v2.csv"), []))
+    write_result(out, payload, prov)
+
+
+def stage_pairs_summary(ctx, a):
+    """Figures of the candidate pairs (n, max NCC, NaN NCC, Hamming 0), read from the server's pairs.csv after its
+    sha256 is checked against data/units.json."""
+    out = ctx.res / "data" / "pairs_summary.json"
+    if ctx.done(out):
+        return
+    prov = ctx.prov(["B1"], ctx.manifest_line("gt_v2.csv"), [])
+    csv = ctx.runs / "units" / "pairs.csv"
+    sha, want = _sha_file(csv), _load_json(ctx.res / "data" / "units.json")["files"]["pairs.csv"]
+    if sha != want:
+        raise SystemExit(f"{csv} sha256 {sha} differs from data/units.json {want}")
+    df = pd.read_csv(csv)
+    write_result(out, {"pairs_csv_sha256": sha, "n_pairs": len(df),
+                       "max_ncc": float(df["ncc"].max()), "n_nan_ncc": int(df["ncc"].isna().sum()),
+                       "n_hamming_0": int((df["hamming"] == 0).sum()), "n_confirmed": int(df["confirmed"].sum())}, prov)
 
 
 def _record_line(ctx, name, sha):
@@ -237,6 +271,7 @@ def stage_cache(ctx, a):
     """M1.7: the S px cache of the kept images (built or resumed), checked against units.csv and the manifest."""
     d, p = ctx.cfg["data"], ctx.cfg["paths"]
     S, out = d["image_size"], Path(p["cache"])
+    prov = ctx.prov(["B1"], None, [])
     names = sorted(_kept_names(ctx)["image_name"])
     t = time.perf_counter()
     if not (out / f"COMPLETE_{S}").exists():
@@ -248,12 +283,13 @@ def stage_cache(ctx, a):
     _record_line(ctx, f"images_{S}.u8", sha)
     write_result(ctx.res / "data" / "cache.json",
                  {"n": len(names), "size": S, "sha256": sha, "seconds": time.perf_counter() - t},
-                 ctx.prov(["B1"], sha, []))
+                 {**prov, "data_sha256": sha})
 
 
 def stage_features(ctx, a):
     """M8.1: frozen-backbone features of every cached image (built or resumed), checked against the manifest."""
     out = Path(ctx.cfg["paths"]["features"])
+    prov = ctx.prov(["B1"], None, [])
     t = time.perf_counter()
     if not (out / "COMPLETE").exists():
         arr, idx = open_cache(Path(ctx.cfg["paths"]["cache"]), ctx.cfg["data"]["image_size"], verify=True,
@@ -265,7 +301,7 @@ def stage_features(ctx, a):
     F, idx = ctx.features()
     write_result(ctx.res / "data" / "features.json",
                  {"n": len(idx), "dim": int(F.shape[1]), "sha256": sha, "seconds": time.perf_counter() - t},
-                 ctx.prov(["B1"], sha, []))
+                 {**prov, "data_sha256": sha})
 
 
 def stage_partition(ctx, a):
@@ -278,13 +314,13 @@ def stage_partition(ctx, a):
     table = None
     for seed, mode in _cells(ctx, a):
         out = ctx.res / ctx.cell(seed, mode) / "partition.json"
-        if out.exists():
+        if ctx.done(out):
             continue
         ctx.need("partition")
         table = unit_table(images, unit_of) if table is None else table
         parts = partition(table, seed, mode, min_images=pc["min_images"], size=pc["shard_size"],
                           subsample=pc["subsample"])
-        prov = ctx.prov(["B1"], ctx.manifest_line("gt_v2.csv"), [seed])
+        prov = ctx.prov(["B1"], ctx.manifest_line("gt_v2.csv"), [seed])  # unit start
         mpath = ctx.runs / ctx.cell(seed, mode) / "manifest.json"
         write_manifest(mpath, provenance=prov, **parts)
         m = _load_json(mpath)
@@ -303,7 +339,7 @@ def stage_partition(ctx, a):
                               "shards": sum(s["hospital"] == h for s in m["shards"])} for h, v in m["hospitals"].items()},
             "shard_images": {s["id"]: sum(map(len, s["slices"])) for s in m["shards"]},
         }
-        write_result(out, payload, ctx.prov(["B1"], ctx.manifest_line("gt_v2.csv"), [seed]))
+        write_result(out, payload, prov)
 
 
 # ---------- recipe stages ----------
@@ -340,8 +376,9 @@ def _load_ings(ctx, m, seed, mode, checkpoints=True):
 
 def _train_a(ctx, seed, mode):
     out = ctx.res / ctx.cell(seed, mode) / "A" / "train.json"
-    if out.exists():
+    if ctx.done(out):
         return
+    prov_cell = ctx.prov(CLAIMS_A, ctx.manifest_line(f"images_{ctx.cfg['data']['image_size']}.u8"), [seed])
     m, tc = _manifest(ctx, seed, mode), ctx.cfg["train"]
     cache, labels = ctx.cache(), _labels_dict(ctx)
     theta0, t0sha = _theta0(seed)
@@ -349,9 +386,10 @@ def _train_a(ctx, seed, mode):
     data_sha = ctx.manifest_line(f"images_{ctx.cfg['data']['image_size']}.u8")
     for s in m["shards"]:
         side = _ing_dir(ctx, seed, mode) / f"{s['id']}.json"
-        if side.exists():  # resume unit: one shard (ingredient saved before its record)
+        if ctx.done(side):  # resume unit: one shard (ingredient saved before its record)
             continue
         ctx.need("train")
+        prov = ctx.prov(CLAIMS_A, data_sha, [seed])
         marks = []
         sync()
         t = time.perf_counter()
@@ -362,13 +400,13 @@ def _train_a(ctx, seed, mode):
         _save_ing({**ing, "exclude": frozenset(), "version": 0}, side.with_suffix(".pt"))
         write_result(side, {"shard": s["id"], "sha256": ing["sha256"], "n": ing["n"],
                             "seconds": {"total": t_end - t, "slices": marks[-1] - t, "fisher": t_end - marks[-1]}},
-                     ctx.prov(CLAIMS_A, data_sha, [seed]))
+                     prov)
     shards = [_load_json(_ing_dir(ctx, seed, mode) / f"{s['id']}.json") for s in m["shards"]]
     for r in shards:
         r.pop("provenance")
     write_result(out, {"theta0_tensor_sha256": t0sha, "partition_sha256": m["partition_sha256"], "shards": shards,
                        "seconds": {"total": sum(r["seconds"]["total"] for r in shards)}},
-                 ctx.prov(CLAIMS_A, data_sha, [seed]))
+                 prov_cell)
 
 
 def _labels_dict(ctx):
@@ -389,9 +427,10 @@ def _load_heads(ctx, seed, mode):
 
 def _train_b(ctx, seed, mode):
     out = ctx.res / ctx.cell(seed, mode) / "B" / "train.json"
-    if out.exists():
+    if ctx.done(out):
         return
     ctx.need("train")
+    prov = ctx.prov(["B1"], ctx.manifest_line(FEATURE_FILE), [seed])
     m, feats, labels = _manifest(ctx, seed, mode), ctx.features(), _labels_dict(ctx)
     t = time.perf_counter()
     sel = select_lambda(m["shards"], feats, labels, _split_images(m, "val"), grid=tuple(ctx.cfg["head"]["grid"]))
@@ -403,7 +442,7 @@ def _train_b(ctx, seed, mode):
                        "shards": [{"shard": h["shard"], "n": h["n"], "sha256": h["sha256"],
                                    "certificate": h["certificate"]} for h in sel["heads"]],
                        "seconds": {"select_lambda_total": secs}},
-                 ctx.prov(["B1"], ctx.manifest_line(FEATURE_FILE), [seed]))
+                 prov)
 
 
 def stage_train(ctx, a):
@@ -420,9 +459,11 @@ def stage_merge(ctx, a):
     for seed, mode in _cells(ctx, a):
         for r in _recipes(a):
             out = ctx.res / ctx.cell(seed, mode) / r / "merge.json"
-            if out.exists():
+            if ctx.done(out):
                 continue
             ctx.need("merge")
+            data = ctx.manifest_line(f"images_{ctx.cfg['data']['image_size']}.u8" if r == "A" else FEATURE_FILE)
+            prov = ctx.prov(CLAIMS_A, data, [seed])
             m = _manifest(ctx, seed, mode)
             if r == "A":
                 theta0, _ = _theta0(seed)
@@ -436,8 +477,7 @@ def stage_merge(ctx, a):
                 secs = time.perf_counter() - t
                 _atomic_torch(merged, _merged_path(ctx, seed, mode, r, method))
                 rows[method] = {"tensor_sha256": tensor_sha256(merged), "seconds": secs}
-            data = ctx.manifest_line(f"images_{ctx.cfg['data']['image_size']}.u8" if r == "A" else FEATURE_FILE)
-            write_result(out, {"merges": rows}, ctx.prov(CLAIMS_A, data, [seed]))
+            write_result(out, {"merges": rows}, prov)
 
 
 def _scorer(ctx, r, theta0, test):
@@ -456,9 +496,11 @@ def stage_evaluate(ctx, a):
     for seed, mode in _cells(ctx, a):
         for r in _recipes(a):
             out = ctx.res / ctx.cell(seed, mode) / r / "evaluate.json"
-            if out.exists():
+            if ctx.done(out):
                 continue
             ctx.need("evaluate")
+            data = ctx.manifest_line(f"images_{ctx.cfg['data']['image_size']}.u8" if r == "A" else FEATURE_FILE)
+            prov = ctx.prov(CLAIMS_A, data, [seed])
             m = _manifest(ctx, seed, mode)
             test = _split_images(m, "test")
             y = np.array([y_of[n] for n in test])
@@ -474,11 +516,10 @@ def stage_evaluate(ctx, a):
             np.savez(spath.with_name("tmp_" + spath.name), names=np.array(test), patients=np.array([pat_of[n] for n in test]),
                      y=y, **{f"z_{k}": v for k, v in z.items()})
             os.replace(spath.with_name("tmp_" + spath.name), spath)
-            data = ctx.manifest_line(f"images_{ctx.cfg['data']['image_size']}.u8" if r == "A" else FEATURE_FILE)
             write_result(out, {"n_test": len(test), "n_test_malignant": int(y.sum()),
                                "n_test_patients": len({pat_of[n] for n in test}), "metrics": rows,
                                "scores_tensor_sha256": tensor_sha256({"y": y, **{f"z_{k}": v for k, v in z.items()}})},
-                         ctx.prov(CLAIMS_A, data, [seed]))
+                         prov)
 
 
 # ---------- revocation ----------
@@ -587,7 +628,7 @@ def stage_revoke(ctx, a):
     for seed, mode in _cells(ctx, a):
         for r in _recipes(a):
             out = ctx.res / ctx.cell(seed, mode) / r / "revoke.json"
-            if out.exists():
+            if ctx.done(out):
                 continue
             m = _manifest(ctx, seed, mode)
             test = _split_images(m, "test")
@@ -604,23 +645,25 @@ def stage_revoke(ctx, a):
                 lam, heads = _load_heads(ctx, seed, mode)
                 ings = {h["shard"]: h for h in heads}
                 data = ctx.manifest_line(FEATURE_FILE)
+            prov_cell = ctx.prov(CLAIMS_REVOKE_A if r == "A" else ["B1"], data, [seed])
             base_rs = {mt: running_sum(_ordered(m, ings), mt) for mt in ctx.cfg["merges"] if mt in LINEAR}
             score = _scorer(ctx, r, theta0, test)
             for i, p in enumerate(patients):
                 side = wdir / f"{i:02d}.json"
-                if side.exists():  # resume unit: one withdrawal (each starts from the base version, independent)
+                if ctx.done(side, patient=p):  # resume unit: one withdrawal (each starts from the base version)
                     continue
                 ctx.need("revoke")
+                prov = ctx.prov(CLAIMS_REVOKE_A if r == "A" else ["B1"], data, [seed])
                 row = (_withdraw_a(ctx, i, p, m, ings, base_rs, theta0, names, score, y, seed) if r == "A"
                        else _withdraw_b(ctx, i, p, m, ings, base_rs, lam, score, y))
-                write_result(side, row, ctx.prov(CLAIMS_REVOKE_A if r == "A" else ["B1"], data, [seed]))
+                write_result(side, row, prov)
             rows = []
             for i in range(len(patients)):
                 row = _load_json(wdir / f"{i:02d}.json")
                 row.pop("provenance")
                 rows.append(row)
             write_result(out, {"patients": patients, "withdrawals": rows, "summary": _summary(rows, r)},
-                         ctx.prov(CLAIMS_REVOKE_A if r == "A" else ["B1"], data, [seed]))
+                         prov_cell)
 
 
 def _summary(rows, r):
@@ -671,6 +714,7 @@ def decide(auroc, secs_a, secs_b, certified, missing):
 def stage_compare(ctx, a):
     """M7.4-M7.5: paired bootstrap of AUROC(B) - AUROC(A) per mode and merge, pooled over seeds; the named measures."""
     ctx.need("compare")
+    prov = ctx.prov(["B1"], ctx.manifest_line(FEATURE_FILE), ctx.cfg["partition"]["seeds"])
     pc, bc = ctx.cfg["partition"], ctx.cfg["bootstrap"]
     missing, auroc, secs, cells, certified = [], {}, {"A": [], "B": []}, {}, 0
     for mode in pc["modes"]:
@@ -707,7 +751,7 @@ def stage_compare(ctx, a):
                 auroc[mode][mt] = {**boot, "no_worse": no_worse(boot), "seeds": sorted(per[mt])}
     decision = decide(auroc, secs["A"], secs["B"], certified, missing)
     write_result(ctx.res / "compare.json", {"auroc": auroc, "cells": cells, "decision": decision},
-                 ctx.prov(["B1"], ctx.manifest_line(FEATURE_FILE), pc["seeds"]))
+                 prov)
 
 
 # ---------- entry point ----------

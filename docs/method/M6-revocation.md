@@ -47,7 +47,7 @@ slices** with the same cumulative `exclude` (every image withdrawn from that sha
 Why the cheap path equals gold: (1) the patient's images lie in one slice, so slices before `k` see identical data in
 both runs; (2) so checkpoint `k - 1` equals the gold run's state after slice `k - 1`; (3) both then train slices
 `k..4` with the same data, seeds (M4.3), optimiser and scaler state. A removal whose images spanned two slices would
-not reproduce gold; the tests check that direction too.
+not reproduce gold; this direction is not tested, because it cannot occur in a valid manifest (controller Ruling 12).
 
 ## M6.5 What is compared and recorded
 

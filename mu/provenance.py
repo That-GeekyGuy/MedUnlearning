@@ -53,10 +53,23 @@ def _hardware():
     }
 
 
-def collect(claims, config, data_sha256, seeds, command):
-    """Build the provenance dict; `started_utc` is when collect ran, `ended_utc` is refreshed by write_result."""
+def _libraries():
+    import importlib.metadata as md
     import torch
     import torchvision
+
+    libs = {"torch": torch.__version__, "torchvision": torchvision.__version__}
+    for pkg in ("numpy", "scikit-learn", "pandas", "Pillow", "imagehash"):
+        try:
+            libs[pkg] = md.version(pkg)
+        except md.PackageNotFoundError:
+            libs[pkg] = "unknown"
+    return libs
+
+
+def collect(claims, config, data_sha256, seeds, command):
+    """Build the provenance dict; `started_utc` is when collect ran (call it at the START of the unit of work), `ended_utc` is refreshed by write_result."""
+    import torch
 
     now = datetime.now(timezone.utc).isoformat()
     config_sha = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
@@ -66,7 +79,9 @@ def collect(claims, config, data_sha256, seeds, command):
         "data_sha256": data_sha256,
         "command": command,
         "hardware": _hardware(),
-        "libraries": {"torch": torch.__version__, "torchvision": torchvision.__version__},
+        "libraries": _libraries(),
+        "tf32": {"cudnn_allow_tf32": torch.backends.cudnn.allow_tf32,
+                 "matmul_allow_tf32": torch.backends.cuda.matmul.allow_tf32},
         "threads": torch.get_num_threads(),
         "seeds": list(seeds),
         "started_utc": now,

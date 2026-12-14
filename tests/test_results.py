@@ -8,6 +8,7 @@ Spec: none (infrastructure).
 """
 import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -41,8 +42,21 @@ def test_collect_fills_every_key():
     assert prov["data_sha256"] == "d" * 64
     assert prov["seeds"] == [0]
     assert prov["started_utc"] <= prov["ended_utc"]
+    assert {"numpy", "scikit-learn", "pandas", "Pillow", "imagehash", "torch"} <= set(prov["libraries"])
+    assert set(prov["tf32"]) == {"cudnn_allow_tf32", "matmul_allow_tf32"}
 
 
 def test_write_result_rejects_unknown_commit(tmp_path):
     with pytest.raises(ValueError):
         write_result(tmp_path / "r.json", {"x": 1}, {**_prov(), "commit": "unknown"})
+
+
+def test_committed_results_all_carry_full_provenance():
+    results = Path(__file__).resolve().parent.parent / "results"
+    files = sorted(results.rglob("*.json"))
+    assert files, "no committed result JSONs found"
+    for f in files:
+        prov = json.loads(f.read_text()).get("provenance")
+        assert prov is not None, f"{f} has no provenance"
+        assert not [k for k in REQUIRED_KEYS if k not in prov], f
+        assert re.fullmatch(r"[0-9a-f]{40}", prov["commit"]), f

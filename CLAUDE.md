@@ -4,7 +4,7 @@ Clean-room rewrite of MedUnlearning. Read `README.md`, then `CLAIMS.md`, then `d
 
 ## The one rule
 Never fabricate, estimate, hardcode or interpolate a result. Every number must come from a run of v2 whose result file
-carries a `provenance` block. Old results are never copied in. "Not run" is an acceptable answer.
+carries a `provenance` block. Old results are never copied in as evidence; they may appear only in a report table explicitly labelled "reference only, not evidence". "Not run" is an acceptable answer.
 
 ## Clean-room
 Never open `.py`, `.sol`, `.sh` or test files of the old repository. Allowed: its `docs/paper/*`, `docs/ARCHITECTURE.md`,
@@ -24,4 +24,13 @@ Nothing runs on the laptop except editing, git and `tools/remote.sh`. Tests and 
 `torch.set_num_threads(1)`, `PYTHONHASHSEED=0`, seeded generators; divide by tensors, not Python scalars, in any merge.
 
 ## Git
-Commit locally, never push. Run the `ponytail` skill after each task is built.
+Commit locally, never push.
+
+## Owner's rules
+- Run the `ponytail` skill before anything is approved and after anything is built.
+- Use the available skills whenever one fits. Brainstorm (`superpowers:brainstorming`) before every major milestone,
+  then the relevant superpowers skills (writing-plans, executing-plans, test-driven-development,
+  verification-before-completion, requesting-code-review).
+- Patient data never leaves its hospital: the central GPU server sees weights, hashes and commitments only.
+- Card limit 100 USD including tax; every Google VM gets a max run time with termination action DELETE; ask the owner
+  before launching VMs.

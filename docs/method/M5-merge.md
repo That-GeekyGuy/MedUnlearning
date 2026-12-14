@@ -62,7 +62,8 @@ For the `K` task vectors `tau_1..tau_K` of length `P`:
 
 ## M5.4 Required properties
 
-- Merging `K` identical ingredients returns that ingredient (every merge).
+- Merging `K` identical ingredients returns that ingredient. The identity holds for uniform, weighted and Fisher, and
+  for TIES only at density 1.0 (amended by controller Ruling 11).
 - `add` then `remove` of the same ingredient restores `N` and `D` (checked with exact equality on representable test
   values).
 - The uniform merge computed on CPU and on GPU is bit-identical (division by a tensor).

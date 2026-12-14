@@ -3,7 +3,7 @@
 ## M7.1 Scores
 
 - A model is scored on every image of the `test` split (selection uses `val`, M8.5; test is never used to choose
-  anything). Recipe A: the merged network (M5.1) in `eval()` mode, float32, no autocast, no augmentation, batch 256.
+  anything). Recipe A: the merged network (M5.1) in `eval()` mode, float32 parameters, cuDNN TF32 convolutions (PyTorch default), no autocast, no augmentation, batch 256.
   Recipe B: the merged head on the stored features (M8).
   Builder's choice: no test-time augmentation and float32 at evaluation. Reason: the sources are silent; this is the plain deterministic forward pass.
 - The score of an image is its logit `z` (all metrics below depend only on the ranking, so `z` and `sigmoid(z)` give
