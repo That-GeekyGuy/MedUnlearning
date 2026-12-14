@@ -1,0 +1,43 @@
+{
+  "max_ncc": 0.9703012797398289,
+  "n_confirmed": 0,
+  "n_hamming_0": 27,
+  "n_nan_ncc": 0,
+  "n_pairs": 11794,
+  "pairs_csv_sha256": "1ccaafe602443b6bd455e68b595c8c0f6eb153bbd1d73f981a851ae6e46060e2",
+  "provenance": {
+    "claims": [
+      "B1"
+    ],
+    "command": "python -m mu.cli pairs-summary --config configs/foundations.yaml",
+    "commit": "fd956b44781939d30a4179bd3d7638c1a644c376",
+    "config_sha256": "93271abc2b697a5cc4b0b638506123734ee1f760c77a4213e868e531e74d47a9",
+    "data_sha256": "a1c7c97c59e5f49232dfe3b6f6817efaaee5dbf9bcb4ce584c1889e641be5c4e",
+    "ended_utc": "2026-12-14T08:13:52.906681+00:00",
+    "hardware": {
+      "gpu": [
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "machine": "x86_64",
+      "mig_profile": "3g.40gb",
+      "platform": "Linux-5.15.0-1053-nvidia-x86_64-with-glibc2.39",
+      "python": "3.12.3"
+    },
+    "libraries": {
+      "Pillow": "13.0.0",
+      "imagehash": "5.0.3",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130"
+    },
+    "seeds": [],
+    "started_utc": "2026-12-14T08:13:52.733900+00:00",
+    "tf32": {
+      "cudnn_allow_tf32": true,
+      "matmul_allow_tf32": false
+    },
+    "threads": 1
+  }
+}

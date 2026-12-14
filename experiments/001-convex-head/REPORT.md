@@ -151,6 +151,9 @@ any v2 claim; they are listed only to catch gross differences.
 - **Limitation: no glued units in the real data.** With 0 linked pairs (section 6), every placement unit is one
   patient, so gluing patients into a unit (Review Focus 4) is exercised only by the tests (`tests/test_units.py`,
   `tests/test_revoke.py`, `tests/test_cli.py`), not by the real data. The evidence that the 0 is real comes from the
-  server's `/workspace/v2/data/runs/foundations/units/pairs.csv` (sha256 in `data/units.json`): there the largest NCC
-  of the 11,794 candidate pairs is 0.970, no NCC is NaN, and 27 pairs have Hamming distance 0. Those three figures were
-  read from that server file during review; they are not recorded in a committed result file.
+  server's `/workspace/v2/data/runs/foundations/units/pairs.csv` (sha256 in `data/units.json`, checked equal): there
+  the largest NCC of the 11,794 candidate pairs is 0.970, no NCC is NaN, and 27 pairs have Hamming distance 0
+  (`results/foundations/data/pairs_summary.json`, written after the run by `python -m mu.cli pairs-summary`).
+- **Scoring precision.** Recipe A was scored (and its Fisher pass run) with cuDNN TF32 convolutions, the PyTorch
+  default; recipe B's features were extracted without TF32 (M8.1). The A-vs-B comparison therefore mixes the two.
+- **Provenance timestamps.** In the foundations results, `started_utc` equals the write time (fixed after the run).
